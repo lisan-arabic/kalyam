@@ -1,0 +1,172 @@
+package app.arabicquran;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/** Окно с приложением: все файлы лежат внутри APK, интернет не нужен. */
+public class Main extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static final Map<String, String> MIME = new HashMap<String, String>();
+    static {
+        String[] m = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json",
+            "jpg", "image/jpeg", "png", "image/png", "glb", "model/gltf-binary", "woff2", "font/woff2", "otf", "font/otf"};
+        for (int i = 0; i < m.length; i += 2) MIME.put(m[i], m[i + 1]);
+    }
+    WebView web;
+    TextToSpeech tts;
+    volatile boolean voice;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        try { web = new WebView(this); }
+        catch (RuntimeException e) { // WebView отключён или обновляется
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setPadding(48, 96, 48, 48); t.setTextSize(18);
+            t.setText("Не найден системный компонент «Android System WebView». Обнови или включи его в Google Play и открой приложение снова.");
+            setContentView(t); return;
+        }
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        web.setBackgroundColor(night ? 0xFF0B1A1D : 0xFFFFFFFF);
+        // тёмные значки системных полос на светлом фоне (0x2000 и 0x10)
+        if (!night) web.setSystemUiVisibility(Build.VERSION.SDK_INT >= 26 ? 0x2010 : 0x2000);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        web.addJavascriptInterface(new Bridge(), "Phone");
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                return HOST.equals(u.getHost()) ? file(u.getPath()) : null;
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                if (HOST.equals(Uri.parse(url).getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (RuntimeException e) { }
+                return true;
+            }
+        });
+        setContentView(web);
+        Update.seen = seen;
+        web.loadUrl("https://" + HOST + "/index.html");
+        tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int st) {
+                try {
+                    if (st == TextToSpeech.SUCCESS && tts != null && tts.setLanguage(new Locale("ar")) >= TextToSpeech.LANG_AVAILABLE) {
+                        tts.setSpeechRate(0.8f); voice = true;
+                    }
+                } catch (RuntimeException e) { }
+            }
+        });
+    }
+
+    WebResourceResponse file(String path) {
+        String p = path == null || path.length() < 2 ? "index.html" : path.substring(1);
+        Map<String, String> h = new HashMap<String, String>();
+        h.put("Cache-Control", "no-cache");
+        try {
+            InputStream in = getAssets().open("www/" + p);
+            String t = MIME.get(p.substring(p.lastIndexOf('.') + 1));
+            if (t == null) t = "application/octet-stream";
+            boolean text = t.startsWith("text/") || t.endsWith("json");
+            return new WebResourceResponse(t, text ? "utf-8" : null, 200, "OK", h, in);
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** Ответ странице: разрешены ли уведомления. */
+    void told(final boolean ok) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("window.__rem&&__rem(" + ok + ")", null);
+        } });
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
+        if (code == 7) told(Remind.allowed(this));
+    }
+
+    final Update.Seen seen = new Update.Seen() { @Override public void changed() {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("window.__upd&&__upd()", null);
+        } });
+    } };
+
+    class Bridge {
+        @JavascriptInterface public String updGet() { return Update.json(Main.this); }
+        @JavascriptInterface public void updCheck() { Update.check(getApplicationContext()); }
+        @JavascriptInterface public void updStart() { Update.start(getApplicationContext()); }
+        @JavascriptInterface public void updAllow() { Update.allow(getApplicationContext()); }
+        @JavascriptInterface public String remGet() { return Remind.prefs(Main.this).getString("time", ""); }
+        /** Время вида 20:30 или пустая строка, чтобы выключить. */
+        @JavascriptInterface public void remSet(final String t) {
+            if (!Remind.set(Main.this, t) || t.isEmpty()) return;
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Remind.PERM) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Remind.PERM}, 7);
+                else told(Remind.allowed(Main.this));
+            } });
+        }
+        @JavascriptInterface public boolean remOk() { return Remind.allowed(Main.this); }
+        @JavascriptInterface public void remTest() { Remind.show(Main.this); }
+        /** Тексты по дням недели и день, когда занятие уже пройдено. */
+        @JavascriptInterface public void remState(String lines, String done) {
+            Remind.prefs(Main.this).edit().putString("lines", lines).putString("done", done).apply();
+        }
+        @JavascriptInterface public void remSettings() {
+            Intent i = Build.VERSION.SDK_INT >= 26
+                ? new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", getPackageName())
+                : new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()));
+            try { startActivity(i); } catch (RuntimeException e) { }
+        }
+        @JavascriptInterface public boolean voice() { return voice; }
+        @JavascriptInterface public void say(String t) {
+            if (voice && t != null) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w");
+        }
+        @JavascriptInterface public void copy(final String t) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Калям", t));
+            } });
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("!!(window.__back&&__back())", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
+        });
+    }
+    @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); if (voice) tts.stop(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); told(Remind.allowed(this)); if ("perm".equals(Update.state) && Update.mayInstall(this)) Update.start(getApplicationContext()); } }
+    @Override protected void onDestroy() {
+        voice = false;
+        if (Update.seen == seen) Update.seen = null;
+        if (tts != null) tts.shutdown();
+        if (web != null) { ((android.view.ViewGroup) web.getParent()).removeView(web); web.destroy(); }
+        super.onDestroy();
+    }
+}
