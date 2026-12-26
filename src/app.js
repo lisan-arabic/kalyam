@@ -190,20 +190,21 @@ const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='t
 const audMark=()=>document.querySelectorAll('button.au').forEach(b=>{b.dataset.st=+b.dataset.i===auI?auS:''});
 const audStop=()=>{auI=-1;auS='';auSeq=false;au?.pause();audMark()};
 // чтение Аль-Афаси лежит в телефоне целиком: каждая сура одним файлом, внутри отдельная запись на каждый аят
-const SNP=window.Phone?.audState?window.Phone:null,sndSt=()=>{try{return JSON.parse(SNP.audState())}catch{return{have:0}}};
+const SNP=window.Phone?.audState?window.Phone:window.Reader||null,sndSt=()=>{try{return JSON.parse(SNP.audState())}catch{return{have:0}}};
 let sndIx=null,auSeq=false,auURL='';
 async function localSrc(a){if(!SNP||!SNP.audHas(a.s))return'';sndIx||=await(await fetch('data/aud.json')).json();const n=sndIx.s[a.s-1][2],o=n.slice(0,a.v-1).reduce((x,y)=>x+y,0);
-  const x=await fetch(`q/${n3(a.s)}.bin?o=${o}&n=${n[a.v-1]}`);if(!x.ok)return'';const b=await x.arrayBuffer();if(b.byteLength!==n[a.v-1])return'';return URL.createObjectURL(new Blob([b],{type:'audio/ogg'}))}
+  if(SNP.src)return SNP.src(a.s,o,n[a.v-1]);const x=await fetch(`q/${n3(a.s)}.bin?o=${o}&n=${n[a.v-1]}`);if(!x.ok)return'';const b=await x.arrayBuffer();if(b.byteLength!==n[a.v-1])return'';return URL.createObjectURL(new Blob([b],{type:'audio/ogg'}))}
 async function audPlay(i,home){const a=A[i];if(!a)return;try{speechSynthesis.cancel()}catch{}
-  if(!au){au=new Audio();au.addEventListener('playing',()=>{if(auI>=0){auS='on';audMark()}});au.addEventListener('waiting',()=>{if(auI>=0){auS='load';audMark()}});
-    au.addEventListener('ended',()=>{const n=A[auI+1];if(auSeq&&n&&n.s===A[auI].s)return seqGo(n.i);audStop();seqMark()});
-    au.addEventListener('error',async()=>{if(auI<0)return;const k=auI;if(!au.src.startsWith('blob:')&&SNP?.audHas(A[k].s)){toast('Нет сети. Читает Аль-Афаси, он есть в телефоне.');return audPlay(k,1)}audStop();seqMark();toast('Не удалось загрузить чтение. Проверь интернет.')})}
+  if(!au){au=new Audio();const mute=()=>au.src.startsWith('data:');if(!window.Phone){au.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';au.play().catch(()=>{})} // iPhone разрешает звук только прямо в момент нажатия
+    au.addEventListener('playing',()=>{if(auI>=0&&!mute()){auS='on';audMark()}});au.addEventListener('waiting',()=>{if(auI>=0){auS='load';audMark()}});
+    au.addEventListener('ended',()=>{if(mute())return;const n=A[auI+1];if(auSeq&&n&&n.s===A[auI].s)return seqGo(n.i);audStop();seqMark()});
+    au.addEventListener('error',async()=>{if(auI<0||mute())return;const k=auI;if(!au.src.startsWith('blob:')&&SNP?.audHas(A[k].s)){toast('Нет сети. Читает Аль-Афаси, он есть в телефоне.');return audPlay(k,1)}audStop();seqMark();toast('Не удалось загрузить чтение. Проверь интернет.')})}
   au.pause();auI=i;auS='load';audMark();let u='';if(home||rc()===RC[0])try{u=await localSrc(a)}catch{}
   if(auI!==i){if(u)URL.revokeObjectURL(u);return}if(auURL)URL.revokeObjectURL(auURL);auURL=u;au.src=u||mp3(a);au.play().catch(e=>{if(e.name==='NotAllowedError'&&auI===i)audStop()})}
 // сура подряд, аят за аятом
 const seqMark=()=>{const b=$('#seq');if(b)b.textContent=auSeq&&auI>=0?'Остановить':'Слушать суру'};
 function seqGo(i){auSeq=true;if(V.s&&A[i].v>(V.sn||20)){V.sn=A[i].v+10;render()}audPlay(i);seqMark();const e=app.querySelector(`button.au[data-i="${i}"]`)?.closest('.ayah');if(e&&A[i].v>1)e.scrollIntoView({block:'center',behavior:'smooth'})}
-const sndRow=()=>{if(!SNP)return'';const x=sndSt();return x.have>=114||!x.net?'':`<button class="rowbtn" data-a="sndget" data-snd><b>${x.load?'Чтение загружается: '+x.pct+'%':'Чтение Корана без интернета'}</b><span>${x.load?'Можно пользоваться приложением':x.err==='room'?'В телефоне мало места, нужно 370 МБ':x.err?'Загрузка прервалась. Нажми, чтобы продолжить':`Скачать весь Коран, ${Math.round((x.size||331e6)/1e6)} МБ. Лучше по Wi-Fi`}</span></button>`};
+const sndRow=()=>{if(!SNP)return'';const x=sndSt();return x.have>=114||!x.net?'':`<button class="rowbtn" data-a="sndget" data-snd><b>${x.load?'Чтение загружается: '+x.pct+'%':'Чтение Корана без интернета'}</b><span>${x.load?SNP.src?'Не закрывай приложение и не гаси экран':'Можно пользоваться приложением':x.err==='room'?'В телефоне мало места, нужно 370 МБ':x.err?'Загрузка прервалась. Нажми, чтобы продолжить':`Скачать весь Коран, ${Math.round((x.size||331e6)/1e6)} МБ. Лучше по Wi-Fi`}</span></button>`};
 if(SNP)window.__aud=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.outerHTML=sndRow()||'<p data-snd>Чтение Аль-Афаси в телефоне, интернет больше не нужен.</p>'};
 const audBtn=a=>{const l=`Слушать аят ${a.s}:${a.v}, ${rc()[1]}`;return AUD?`<button class="au" data-a="aud" data-i="${a.i}" data-st="${auI===a.i?auS:''}" aria-label="${h(l)}"><i></i></button>`:`<a class="au" href="${mp3(a)}" target="_blank" rel="noopener" aria-label="${h(l)}"><i></i></a>`};
 const rcBtn=()=>`<button data-a="rcs">Чтец: ${h(rc()[1])}</button>`;
@@ -495,7 +496,7 @@ function rmHtml(){
 function rmEnter(code){const n=val('rnick').trim().slice(0,20),m=$('#rmsg2');if(!n)return void(m.textContent='Впиши своё имя.');const mk=!code&&code==='';code=mk?newCode(6):code.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==6||[...code].some(c=>!DU.includes(c)))return void(m.textContent='В коде 6 букв и цифр. Проверь его.');
   S.nick=n;S.rm={c:code,cr:mk?1:0,sn:0,p:0,w:0,gm:0,peers:{}};delete draft.rcode;delete draft.rnick;save();render();scrollTo(0,0);rmConnect()}
-const rmCallText=()=>`Учим арабский вместе в «Каляме». Код группы: ${S.rm.c}\nОткрой раздел «Класс» и впиши код.\nПриложение: ${WEB?APP:'https://github.com/lisan-arabic/kalyam'}`;
+const rmCallText=()=>`Учим арабский вместе в «Каляме». Код группы: ${S.rm.c}\nОткрой раздел «Класс» и впиши код.\nПриложение: ${WEB?APP:window.SITE||'https://github.com/lisan-arabic/kalyam'}`;
 function rmCall(){const t=rmCallText();if(window.Phone?.share)return Phone.share(t);if(navigator.share)return navigator.share({text:t}).catch(()=>{});copy(t,$('[data-a=rmcall]'))}
 const rmSumText=()=>`Итоги группы ${S.rm.c}\n${rmTable().map((p,i)=>`${i+1}. ${p.n}: ${p.p} очков, побед ${p.w}, знает слов ${p.k}`).join('\n')}`;
 function rmSum(){const T=rmTable(),P=[T[1],T[0],T[2]];sheet.innerHTML=`<div role="dialog" aria-label="Итоги"><h2>Кто сколько собрал</h2><div class="pod">${P.map((p,i)=>p?`<div class="p${[2,1,3][i]}"><b>${h(p.n)}</b><span>${p.p}</span><i>${[2,1,3][i]}</i></div>`:'').join('')}</div><table class="rk"><tr><th></th><th>Очки</th><th>Побед</th><th>Знает слов</th></tr>${T.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}. ${h(p.n)}</td><td>${p.p}</td><td>${p.w}</td><td>${p.k}</td></tr>`).join('')}</table><div class="row"><button class="go wide" data-a="close">Закрыть</button><button data-a="rmcopy">Скопировать</button></div></div>`;sheet.hidden=false}
@@ -521,7 +522,7 @@ const pad=n=>String(n).padStart(2,'0'),APP='https://claude.ai/artifact/MX62FFKUM
 // первое напоминание: сегодня, если время ещё не прошло и занятия не было, иначе завтра
 function remAt(t){const[H,M]=t.split(':').map(Number),d=new Date();d.setHours(H,M,0,0);if(d<=new Date()||today()>=GOALXP)d.setDate(d.getDate()+1);const f=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;return[f(d),f(new Date(+d+6e5))]}
 const gcal=t=>{const[a,b]=remAt(t);let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}return'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Арабский: караван ждёт',dates:a+'/'+b,recur:'RRULE:FREQ=DAILY',details:'Один урок, около 10 минут. '+APP,...(z?{ctz:z}:{})})};
-const ics=t=>{const[a,b]=remAt(t);return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Arabic Quran//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:arabic-quran-daily@claude.ai','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+a,'DTEND:'+b,'RRULE:FREQ=DAILY','TRANSP:TRANSPARENT','SUMMARY:Арабский: караван ждёт','DESCRIPTION:Один урок\\, около 10 минут.','URL:'+APP,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Арабский: караван ждёт','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')};
+const ics=t=>{const[a,b]=remAt(t);return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Arabic Quran//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:arabic-quran-daily@claude.ai','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+a,'DTEND:'+b,'RRULE:FREQ=DAILY','TRANSP:TRANSPARENT','SUMMARY:Арабский: караван ждёт','DESCRIPTION:Один урок\\, около 10 минут.','URL:'+(window.SITE||APP),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Арабский: караван ждёт','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')};
 // в приложении для Android напоминает само приложение, а не календарь
 const PH=window.Phone?.remSet?window.Phone:null,remNow=()=>PH?PH.remGet():S.rem;
 function remTell(){if(!PH)return;const u=unit(S.unit),p=Road.at(steps()),d=due().length,ep=STORY[S.ep],a=goalA(u),left=a&&!S.goal?.[u.id]?goalW(a).filter(w=>!openW(w)).length:0;

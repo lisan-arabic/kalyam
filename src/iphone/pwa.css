@@ -1,0 +1,6 @@
+
+/* версия для экрана «Домой» */
+#pwa{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;z-index:9;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0004}
+body.on #pwa{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}#pwa p{margin:6px 0;display:block}#pwa svg{vertical-align:-4px;color:var(--saf)}#pwa div{display:flex;gap:8px;margin-top:10px}#pwa progress{width:100%;display:block;margin-top:8px}#pwa .pq{background:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+@media(display-mode:standalone){body{overscroll-behavior-y:none}button,nav{-webkit-user-select:none;user-select:none}}
