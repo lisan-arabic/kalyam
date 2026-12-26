@@ -1,8 +1,8 @@
 {
- "code": 8,
- "name": "1.7",
- "notes": "Чтение всего Корана без интернета: одна кнопка, 331 МБ, скачать один раз\nГруппа с друзьями: общий код, одна игра у всех сразу, очки и итоги\nТри режима: «Кто быстрее», «Гонка», «Учим вместе»",
- "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.7.apk",
+ "code": 9,
+ "name": "1.8",
+ "notes": "Исправлена кнопка «Начать урок» и «Продолжить» на главном экране\nСообщение внизу больше не мешает нажимать кнопки",
+ "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.8.apk",
  "size": 42939585,
- "sha256": "36e07e047c1d9f998c4fd9f240230fb7b244eaedf6c199e28308b24b3245520e"
+ "sha256": "564ac5f1f3084f09bd9e50e902deea626eebe41c61ab39a34361fa53ead63c51"
 }

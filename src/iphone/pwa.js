@@ -20,5 +20,8 @@
    if(r.bad)throw 0;if(r.need)show('<b>Готово: теперь работает без интернета</b>',4000);else bar.hidden=true;
   }catch{show('<b>Скачалось не всё</b><p>Проверь интернет. Скачанное сохранено.</p><div><button id="pwa-r">Продолжить</button><button id="pwa-x" class="pq">Позже</button></div>')}
   on=false}
+ // новая версия скачалась: показываем её сразу, а посреди урока ждём его конца
+ if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{const go=()=>{if(document.body.classList.contains('on')||[...document.body.children].some(e=>e.shadowRoot)||!document.getElementById('sheet').hidden||/INPUT|TEXTAREA/.test(document.activeElement?.tagName)||document.getElementById('seq')?.textContent==='Остановить'||window.Reader&&JSON.parse(Reader.audState()).load)return setTimeout(go,3000);location.reload()};go()},{once:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{})});
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>{if(own)load();else if(ios&&!ls('pwa-no'))setTimeout(offer,1500)}).catch(()=>{});
 })();
