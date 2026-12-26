@@ -1,5 +1,8 @@
 {
- "code": 0,
- "name": "",
- "notes": ""
+ "code": 4,
+ "name": "1.3",
+ "notes": "«Оглянись»: 14 мест, и теперь по ним можно ходить\nНовые слова из каждой серии и из диалогов твоего урока\nКаждый урок повторяет эти слова",
+ "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.3.apk",
+ "size": 42841076,
+ "sha256": "557f24cc4c128f75bca43c7a9bb8701f8b1ffb5c4eebe9879ed246d8b9876b9c"
 }
