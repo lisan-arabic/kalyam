@@ -46,7 +46,7 @@ async function push(){
   if(!db||!uid||!loaded)return;if(busy){again=true;return}busy=true;
   try{await db.doc('data/users/'+uid+'/progress').set(JSON.parse(JSON.stringify(S)))}catch{}
   if(S.nick)try{const d=Object.fromEntries(Object.entries(S.duels).slice(-20));
-    await db.doc('players/'+uid).set({nick:S.nick,wk:week(),wxp:S.wk===week()?S.wxp:0,xp:S.xp,known:count(3),streak:streak(),road:steps(),duels:d});canShare=true}catch{canShare=false}
+    await db.doc('players/'+uid).set({nick:S.nick,wk:week(),wxp:S.wk===week()?S.wxp:0,xp:S.xp,known:count(3),streak:streak(),road:steps(),duels:d,...(rmOut_?{r:rmOut_}:{})});canShare=true}catch{canShare=false}
   busy=false;if(again){again=false;push()}
 }
 function merge(o){
@@ -54,7 +54,7 @@ function merge(o){
   for(const[k,v]of Object.entries(o.w||{}))if(!S.w[k]||(v.t||0)>(S.w[k].t||0))S.w[k]=v;
   for(const m of o.my||[])if(!S.my.some(x=>x.a===m.a))S.my.push(m);
   for(const d of o.dl||[])if(!(S.dl||[]).some(x=>x.i===d.i))S.dl=[...(S.dl||[]),d];
-  for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
+  for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.pid=S.pid||o.pid;S.rm=S.rm||o.rm;S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
   if(o.wk===week())S.wxp=S.wk===o.wk?Math.max(S.wxp,o.wxp||0):o.wxp,S.wk=o.wk;
   if((o.t||0)>S.t||!S.nick){S.nick=o.nick||S.nick;if((o.t||0)>S.t)S.unit=o.unit||S.unit}
 }
@@ -67,7 +67,7 @@ async function connect(){
     const s=await db.doc('data/users/'+uid+'/progress').get();
     if(s.exists)merge(s.data());
     loaded=true;index();if(!run)render();
-    db.collection('players').onSnapshot(q=>{players=q.docs.map(x=>({id:x.id,...x.data()}));if(V.tab==='class'&&!run&&document.activeElement?.tagName!=='INPUT')render()},()=>{});
+    rmConnect();db.collection('players').onSnapshot(q=>{players=q.docs.map(x=>({id:x.id,...x.data()}));rmWeb?.();if(V.tab==='class'&&!run&&!S.rm&&document.activeElement?.tagName!=='INPUT')render()},()=>{});
     push();
   }catch{}
 }
@@ -129,7 +129,7 @@ const suraW=n=>[...new Set(Q[n-1].f.map(l=>BYL.get(l)).filter(Boolean))];
 const wordsOf=id=>[...(unit(id)?.s?suraW(unit(id).s):unit(id)?.w||[]),...(id==='my'?[]:S.my.filter(m=>m.u===id))];
 const uName=u=>u.id==='my'?u.ru:u.b==='Q'?u.ru:u.b==='S'?`Сура ${u.n}. ${u.ru}`:`Книга ${u.b}, тема ${u.n}. ${u.ru}`;
 function setS(w,s){const o=S.w[w.a]||{e:0};S.w[w.a]={...o,s,q:0,b:s===3?2:0,d:s===3?inDays(1):Date.now(),t:Date.now()};if(!s)S.w[w.a].d=0;save()}
-function xp(n){if(S.wk!==week()){S.wk=week();S.wxp=0}S.xp+=n;S.wxp+=n;S.days[day()]=(S.days[day()]||0)+n}
+function xp(n){if(S.rm){S.rm.p=(S.rm.p||0)+n;rmPut()}if(S.wk!==week()){S.wk=week();S.wxp=0}S.xp+=n;S.wxp+=n;S.days[day()]=(S.days[day()]||0)+n}
 // счёт растёт не чаще раза в день: зелёный цвет только после верных ответов в три разных дня;
 // если слово было знакомо до урока (верно в проверке), хватает двух разных дней
 const inDays=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
@@ -188,14 +188,27 @@ const rc=()=>RC.find(x=>x[0]===S.rc)||RC[0],n3=n=>String(n).padStart(3,'0'),mp3=
 const AUD=!!window.Phone||!window.claude?.use;let au=null,auI=-1,auS='',toastT=0;
 const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4000)};
 const audMark=()=>document.querySelectorAll('button.au').forEach(b=>{b.dataset.st=+b.dataset.i===auI?auS:''});
-const audStop=()=>{auI=-1;auS='';au?.pause();audMark()};
-function audPlay(i){const a=A[i];if(!a)return;try{speechSynthesis.cancel()}catch{}
-  if(!au){au=new Audio();au.addEventListener('playing',()=>{if(auI>=0){auS='on';audMark()}});au.addEventListener('waiting',()=>{if(auI>=0){auS='load';audMark()}});au.addEventListener('ended',audStop);au.addEventListener('error',()=>{if(auI<0)return;audStop();toast('Не удалось загрузить чтение. Проверь интернет.')})}
-  auI=i;auS='load';audMark();au.src=mp3(a);au.play().catch(e=>{if(e.name==='NotAllowedError'&&auI===i)audStop()})}
+const audStop=()=>{auI=-1;auS='';auSeq=false;au?.pause();audMark()};
+// чтение Аль-Афаси лежит в телефоне целиком: каждая сура одним файлом, внутри отдельная запись на каждый аят
+const SNP=window.Phone?.audState?window.Phone:null,sndSt=()=>{try{return JSON.parse(SNP.audState())}catch{return{have:0}}};
+let sndIx=null,auSeq=false,auURL='';
+async function localSrc(a){if(!SNP||!SNP.audHas(a.s))return'';sndIx||=await(await fetch('data/aud.json')).json();const n=sndIx.s[a.s-1][2],o=n.slice(0,a.v-1).reduce((x,y)=>x+y,0);
+  const x=await fetch(`q/${n3(a.s)}.bin?o=${o}&n=${n[a.v-1]}`);if(!x.ok)return'';const b=await x.arrayBuffer();if(b.byteLength!==n[a.v-1])return'';return URL.createObjectURL(new Blob([b],{type:'audio/ogg'}))}
+async function audPlay(i,home){const a=A[i];if(!a)return;try{speechSynthesis.cancel()}catch{}
+  if(!au){au=new Audio();au.addEventListener('playing',()=>{if(auI>=0){auS='on';audMark()}});au.addEventListener('waiting',()=>{if(auI>=0){auS='load';audMark()}});
+    au.addEventListener('ended',()=>{const n=A[auI+1];if(auSeq&&n&&n.s===A[auI].s)return seqGo(n.i);audStop();seqMark()});
+    au.addEventListener('error',async()=>{if(auI<0)return;const k=auI;if(!au.src.startsWith('blob:')&&SNP?.audHas(A[k].s)){toast('Нет сети. Читает Аль-Афаси, он есть в телефоне.');return audPlay(k,1)}audStop();seqMark();toast('Не удалось загрузить чтение. Проверь интернет.')})}
+  au.pause();auI=i;auS='load';audMark();let u='';if(home||rc()===RC[0])try{u=await localSrc(a)}catch{}
+  if(auI!==i){if(u)URL.revokeObjectURL(u);return}if(auURL)URL.revokeObjectURL(auURL);auURL=u;au.src=u||mp3(a);au.play().catch(e=>{if(e.name==='NotAllowedError'&&auI===i)audStop()})}
+// сура подряд, аят за аятом
+const seqMark=()=>{const b=$('#seq');if(b)b.textContent=auSeq&&auI>=0?'Остановить':'Слушать суру'};
+function seqGo(i){auSeq=true;if(V.s&&A[i].v>(V.sn||20)){V.sn=A[i].v+10;render()}audPlay(i);seqMark();const e=app.querySelector(`button.au[data-i="${i}"]`)?.closest('.ayah');if(e&&A[i].v>1)e.scrollIntoView({block:'center',behavior:'smooth'})}
+const sndRow=()=>{if(!SNP)return'';const x=sndSt();return x.have>=114||!x.net?'':`<button class="rowbtn" data-a="sndget" data-snd><b>${x.load?'Чтение загружается: '+x.pct+'%':'Чтение Корана без интернета'}</b><span>${x.load?'Можно пользоваться приложением':x.err==='room'?'В телефоне мало места, нужно 370 МБ':x.err?'Загрузка прервалась. Нажми, чтобы продолжить':`Скачать весь Коран, ${Math.round((x.size||331e6)/1e6)} МБ. Лучше по Wi-Fi`}</span></button>`};
+if(SNP)window.__aud=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.outerHTML=sndRow()||'<p data-snd>Чтение Аль-Афаси в телефоне, интернет больше не нужен.</p>'};
 const audBtn=a=>{const l=`Слушать аят ${a.s}:${a.v}, ${rc()[1]}`;return AUD?`<button class="au" data-a="aud" data-i="${a.i}" data-st="${auI===a.i?auS:''}" aria-label="${h(l)}"><i></i></button>`:`<a class="au" href="${mp3(a)}" target="_blank" rel="noopener" aria-label="${h(l)}"><i></i></a>`};
 const rcBtn=()=>`<button data-a="rcs">Чтец: ${h(rc()[1])}</button>`;
 let rcI=-1;
-function rcSheet(){sheet.innerHTML=`<div role="dialog" aria-label="Чтец"><h2>Чтец</h2><div class="rcs">${RC.map(([k,n])=>`<button data-a="rc" data-k="${k}" aria-pressed="${k===rc()[0]}">${h(n)}</button>`).join('')}</div><p class="mut">Записи: everyayah.com, нужен интернет.</p><div class="row"><button class="go wide" data-a="close">Готово</button></div></div>`;sheet.hidden=false}
+function rcSheet(){sheet.innerHTML=`<div role="dialog" aria-label="Чтец"><h2>Чтец</h2><div class="rcs">${RC.map(([k,n])=>`<button data-a="rc" data-k="${k}" aria-pressed="${k===rc()[0]}">${h(n)}</button>`).join('')}</div>${sndRow()}<p class="mut">Записи: everyayah.com. ${SNP&&sndSt().have>=114?'Аль-Афаси читает без интернета, остальным нужна сеть.':'Нужен интернет.'}</p><div class="row"><button class="go wide" data-a="close">Готово</button></div></div>`;sheet.hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audStop()});
 function ayahBlock(a,tg,extra=''){
   const m=V.act===a.i;
@@ -261,7 +274,7 @@ function start(qs,o={}){if(!qs.length)return;audStop();clearInterval(timer);run=
   if(run.limit){run.end=Date.now()+run.limit*1000;timer=setInterval(()=>{const e=$('#clock'),n=Math.ceil((run?.end-Date.now())/1000);if(!run)return clearInterval(timer);if(n<=0)return finish();if(e)e.textContent=n+' с'},250)}
   render();scrollTo(0,0)}
 function question(){
-  const q=run.qs[run.i],head=`<div class="row"><button data-a="quit">Выйти</button><b style="flex:1">${h(run.title||'Тренировка')}${run.kind?`<small class="kd">${KIND[run.kind]}</small>`:''}</b><b id="clock">${run.limit?Math.max(0,Math.ceil((run.end-Date.now())/1000))+' с':(run.i+1)+' из '+run.qs.length}</b></div>${run.limit?'':run.duel?track():`<progress max="${run.qs.length}" value="${run.i}"></progress>`}`;
+  const q=run.qs[run.i],head=`<div class="row"><button data-a="quit">Выйти</button><b style="flex:1">${h(run.title||'Тренировка')}${run.kind?`<small class="kd">${KIND[run.kind]}</small>`:''}</b><b id="clock">${run.limit?Math.max(0,Math.ceil((run.end-Date.now())/1000))+' с':(run.i+1)+' из '+run.qs.length}</b></div>${run.limit?'':run.room?rmTrack():run.duel?track():`<progress max="${run.qs.length}" value="${run.i}"></progress>`}`;
   if(q.card)return`<section class="play">${head}<div class="flip" data-a="flip"><div class="in"><div class="face${PIC[q.w.a]&&!window.Obj3D?.has(q.w.a)?' pic':''}">${window.Obj3D?.has(q.w.a)?`<div class="obj" data-o="${h(q.w.a)}">${PIC[q.w.a]?.o?`<img src="${PIC[q.w.a].o}" alt="">`:''}</div>`:PIC[q.w.a]?`<img src="${PIC[q.w.a].f}" alt="">`:''}<p class="big ar" lang="ar">${h(q.w.a)}</p></div><div class="face back"><p class="big ar" lang="ar">${h(q.w.a)}</p><p class="big ru">${h(q.w.r)}</p>${q.ln?`<p class="ar ln" lang="ar">${q.ln}</p>${q.lr?`<p>${h(q.lr)}</p>`:''}`:''}${q.w.p&&!q.ln?`<p>Много: <span class="ar" style="font-size:26px" lang="ar">${h(q.w.p)}</span></p>`:''}${q.w.n&&!q.ln?`<p>Сейчас: <span class="ar" style="font-size:26px" lang="ar">${h(q.w.n)}</span></p>`:''}${q.nq&&!q.w.x?'<p class="mut">Слово для речи, в Коране его нет</p>':''}</div></div></div><div class="row end">${sayBtn(q.w.a)}<button class="go wide" id="fl" data-a="flip">Перевернуть</button></div></section>`;
   if(q.show)return`<section class="play">${head}<h2>${q.kin?'Самого слова в Коране нет, но есть слово того же корня':'Это слово в Коране'}</h2><div class="q lg${qf(q.ay)}" lang="ar">${ayahHtml(q.ay,new Set(q.ls))}</div>${q.tr?`<p>${h(q.ay.r)} <small>(перевод Э. Кулиева)</small></p>`:''}<div class="ayr">${audBtn(q.ay)}<p class="mut">${h(cite(q.ay))}. <span class="ar">${h(q.w.a)}</span> ${h(q.w.r)}</p></div><div class="row end">${q.tr?'':'<button data-a="qtr">Перевод</button>'}<button class="go wide" data-a="next">Дальше</button></div></section>`;
   if(q.gi)return`<section class="play">${head}<h2>Мой аят</h2><div class="q lg${qf(q.ay)}" lang="ar">${ayahHtml(q.ay)}</div><div class="ayr">${audBtn(q.ay)}<p class="mut">${h(cite(q.ay))}</p></div><p><b>Каждый урок открывает в нём слова. Скоро прочитаешь его без перевода.</b></p><div class="row end"><button class="go wide" data-a="next">Дальше</button></div></section>`;
@@ -278,7 +291,7 @@ function track(){const n=run.qs.length,me=run.good,o=players.filter(p=>p.id!==ui
   const lane=(name,g,c)=>`<div class="lane"><i class="${c}" style="inset-inline-start:${Math.min(88,88*g/n)}%"></i><span>${h(name)}</span></div>`;
   return`<div class="track" role="img" aria-label="Верных ответов: ${me} из ${n}">${lane('я',me,'me')}${o.map(p=>lane(p.nick,(Number(p.duels[run.duel].g)||0)*run.i/n,'foe')).join('')}</div>`}
 // неверный ответ вернётся через два вопроса; после второй ошибки сначала снова покажем слово
-function requeue(q){const n=(q.re||0)+1;if(run.limit||run.duel||run.check||n>3)return;
+function requeue(q){const n=(q.re||0)+1;if(run.limit||run.duel||run.room||run.check||n>3)return;
   const c={...q,re:n,done:0};if(q.o)c.o=shuf(q.o);if(q.spell){c.got=[];c.seen=0;c.ls=shuf(q.ls)}if(q.order){c.got=[q.first];c.done=0}
   const a=n>1?q.w?[{w:q.w,card:1,re:n}]:q.vb?[{w:byA(q.vb),fm:1,re:n}]:[]:[];run.qs.splice(Math.min(run.i+3,run.qs.length),0,...a,c)}
 function answer(ok,el){
@@ -287,6 +300,7 @@ function answer(ok,el){
   if(q.re){if(ok)run.score+=30}else if(ok){run.good++;run.score+=100+Math.max(0,Math.round(50-(Date.now()-run.qt)/200))}else run.done.push(q);
   el?.classList.add(ok?'ok':'no');
   app.querySelectorAll('[data-a=ans]').forEach((b,i)=>{b.disabled=true;if(q.o[i]===q.good)b.classList.add('ok')});
+  if(run.room&&rmAns())return;
   const me=app.querySelector('.lane .me');if(me)me.style.insetInlineStart=Math.min(88,88*run.good/run.qs.length)+'%';
   if(q.tap&&!ok)app.querySelectorAll(`[data-l="${q.l}"]`).forEach(e=>e.classList.add('tg'));
   const r=run;
@@ -296,12 +310,12 @@ function answer(ok,el){
   else if(r.limit)setTimeout(()=>{if(run===r)next()},1300);
   else $('#fb').innerHTML=`${q.why?`<span class="ar big" style="display:block" lang="ar">${h(q.why)}</span>${q.whyr?`${h(q.whyr)}<br>`:''}`:q.w?`<span class="ar" style="font-size:26px">${h(q.w.a)}</span> ${h(q.w.r)}<br>`:''}<button class="go" data-a="next">Дальше</button>`;
 }
-function next(){const c=run.qs[run.i];if(c?.fm){S.w[c.w.a]={s:1,b:0,e:0,d:Date.now(),...S.w[c.w.a],f:1,t:Date.now()};save()}if(c?.card&&!sOf(c.w)){S.w[c.w.a]={e:0,...S.w[c.w.a],s:1,b:0,d:Date.now(),t:Date.now()};save()}run.i++;run.qt=Date.now();if(run.i>=run.qs.length)finish();else{render();if(run.qs[run.i].ear)say(run.qs[run.i].ear)}}
+function next(){const c=run.qs[run.i];if(run.room){GM.a.i=run.i+1;rmPut()}if(c?.fm){S.w[c.w.a]={s:1,b:0,e:0,d:Date.now(),...S.w[c.w.a],f:1,t:Date.now()};save()}if(c?.card&&!sOf(c.w)){S.w[c.w.a]={e:0,...S.w[c.w.a],s:1,b:0,d:Date.now(),t:Date.now()};save()}run.i++;run.qt=Date.now();if(run.i>=run.qs.length)finish();else{render();if(run.qs[run.i].ear)say(run.qs[run.i].ear)}}
 function finish(){
   clearInterval(timer);const r=run;run=null;document.body.classList.remove('on');const n=r.qs.filter(q=>!q.re&&(q.good||q.tap||q.spell||q.order)).length,seen=r.limit?r.i:n;
   if(r.duel){S.duels[r.duel]={s:r.score,g:r.good,t:Date.now(),...(r.duel[0]==='D'?{r:r.marks||''}:{})};save()}
   save();const bad=[...new Map(r.done.filter(q=>q.w).map(q=>[q.w.a,q.w])).values()];
-  if(r.les){S.les=(S.les||0)+1;if(S.lk!=='fast')S.lp=S.lk;S.lk=r.kind;save()}snd('win');if(r.bk){S.bl=(S.bl||0)+1;save()}if(r.goal)return goalEnd(r,n,bad);
+  if(r.les){S.les=(S.les||0)+1;if(S.lk!=='fast')S.lp=S.lk;S.lk=r.kind;save()}snd('win');if(r.room)return rmDone(r);if(r.bk){S.bl=(S.bl||0)+1;save()}if(r.goal)return goalEnd(r,n,bad);
   const su=r.les&&unit(S.unit).s,open=su&&r.left>0&&suraLeft(su)===0;
   const ay=(r.ays||[]).map(([i,b])=>({a:A[i],b,n:A[i].l.filter(l=>l>=0&&lemS(l)>0).length})).sort((x,y)=>(y.n-y.b)-(x.n-x.b)).slice(0,1);
   if(r.duel?.[0]==='D')return daily(r);
@@ -404,13 +418,90 @@ function story(n){const e=STORY[n];if(!e)return;run={story:1,n,i:0,ok:0,o:e.x.ma
 function storyHtml(){const e=STORY[run.n],x=e.x,end=run.i>=x.length;
   return`<section class="play story"><div class="row"><button data-a="quit">Выйти</button><b style="flex:1">Серия ${run.n+1}. ${h(e.t)}</b></div>${x.slice(0,run.i).map((t,i)=>t.o?`<div class="say me"><p class="ar" lang="ar">${h(t.o[0])}</p><small>${h(t.q)}</small></div>`:bub(t)).join('')}${end?`<div class="cliff"><p>${h(e.e)}</p></div>${(s=>s?`<h3>Новые слова диалога</h3>${chips(s)}<div class="row">${talkBtn(s)}</div>`:'')(srcE(run.n))}<div class="row end"><button class="wide" data-a="sdone">${run.n+1<STORY.length?'Продолжение после следующего урока':'Конец истории'}</button></div>`:x[run.i].o?`<div class="ask"><h2>${h(x[run.i].q)}</h2>${run.o[run.i].map(k=>`<button class="ar" lang="ar" data-a="sans" data-k="${k}" ${run.bad.includes(k)?'disabled':''}>${h(x[run.i].o[k])}</button>`).join('')}<p id="fb">${run.bad.length?`Подсказка: <bdi>${h(x[run.i].y)}</bdi>`:''}</p></div>`:bub(x[run.i])+'<div class="row end"><button class="go wide" data-a="snext">Дальше</button></div>'}</section>`}
 const bub=t=>`<div class="say"><small><bdi class="ar">${h(t.n)}</bdi>, ${h(t.d)}</small><p class="ar" lang="ar">${h(t.a)}</p><small>${h(t.r)}</small></div>`;
-const DU='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const DU='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newCode=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>DU[x%DU.length]).join('');
 function duel(code){
   const m=/^([123Q])(\d{1,2})-([A-Z0-9]{4})$/.exec(code.trim().toUpperCase()),u=m&&unit(m[1]+'-'+m[2]);if(!u)return false;
   let s=7;for(const c of m[0])s=Math.imul(s,31)+c.charCodeAt(0)|0;const r=rnd(s),ws=shuf(u.w,r).slice(0,8),all=UNITS.filter(x=>x.b===u.b).flatMap(x=>x.w);
   start([...ws.map((w,i)=>qWord(w,i%2,r,all)),qForm(r,u.w.find(w=>VERB[w.a])),qWho(r)],{title:'Дуэль '+m[0],duel:m[0]});return true;
 }
 const duelText=(c,s,g)=>`Вызов по арабскому! Код дуэли: ${c}\nМой счёт: ${s} (${g} из 10)\nОткрой приложение, раздел «Класс», и введи код.`;
+
+/* ---------- друзья: группа по коду, общий счёт и игра одновременно ---------- */
+const GV=17,LIM=12,MODES={f:['Кто быстрее','Все видят один вопрос сразу'],r:['Гонка','Одни и те же 10 вопросов, каждый в своём темпе'],l:['Учим вместе','Новые слова и общая цель на всех']};
+const GM={cur:null,a:null,mine:null,seen:new Set(),end:0,cd:0,inv:null,done:new Set(),try:0};
+const WEB=!!window.claude?.use&&!window.Phone;let RO=null,rmWeb=null,rmOut_=null,rmT=0,rmTr=0;
+const rmMine=()=>({n:S.nick||'Гость',v:GV,hb:run?.room||V.tab==='class'?(WEB?15:6):25,cr:S.rm.cr?1:0,sn:S.rm.sn||0,p:S.rm.p||0,w:S.rm.w||0,gm:S.rm.gm||0,k:count(3),g:GM.mine,a:GM.a});
+const rmPut=now=>{if(S.rm)RO?.put(now)};
+// в версии по ссылке посредник — общая таблица claude.ai: каждый пишет только свою строку
+const viaDb=async(code,pid,onPeer,onState)=>{let first=true;const q=new Map();rmWeb=()=>{for(const p of players){if(p.id===uid)continue;const id=String(p.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(-12);const x=p.r?.c===code?p.r.s:null;if(x){if(q.get(id)!==x.q){q.set(id,x.q);onPeer(id,x,first)}}else if(q.delete(id))onPeer(id,null,false)}first=false};
+  onState(1);if(players.length)rmWeb();let busy=0,again=0;const push1=async()=>{if(busy){again=1;return}busy=1;try{await db.doc('players/'+uid).set(JSON.parse(JSON.stringify({nick:S.nick||'Гость',wk:week(),wxp:S.wk===week()?S.wxp:0,xp:S.xp,known:count(3),streak:streak(),road:steps(),duels:Object.fromEntries(Object.entries(S.duels).slice(-20)),...(rmOut_?{r:rmOut_}:{})})));onState(1)}catch{onState(0)}busy=0;if(again){again=0;push1()}};
+  return{put(s){rmOut_={c:code,s};push1()},gone(){rmOut_=null;push1()},close(){rmWeb=null}}};
+async function rmConnect(){if(!S.rm||!window.Room||WEB&&!(db&&uid))return;S.pid||=newCode(10).toLowerCase();
+  RO||=new Room(rmGot,()=>{if(V.tab==='class'&&!run)rmPaint()});if(WEB)RO.slow=600;GM.try=Date.now();
+  try{await RO.join(S.rm.c,S.pid,rmMine,WEB?viaDb:null)}catch{toast('Связь с друзьями не включилась.')}
+  if(!WEB&&!await new Promise(z=>setTimeout(()=>z(RO?.net),9000))&&S.rm&&V.tab==='class'&&!run)rmPaint()}
+document.addEventListener('visibilitychange',()=>document.hidden?RO?.pause():RO?.resume());
+const rmFoes=()=>RO&&GM.cur?[...RO.peers].filter(([,p])=>p.a?.id===GM.cur.id).map(([id,p])=>({id,...p,on:RO.online(p)})):[];
+function rmGot(id,p,live){if(!S.rm)return;const c=S.rm.peers||={};
+  if(!p){delete c[id];rmPaint();return save()}
+  if(p.cr&&p.sn>(S.rm.sn||0)){Object.assign(S.rm,{sn:p.sn,p:0,w:0,gm:0});for(const k in c)c[k].p=c[k].w=0;save();toast('Новый счёт: все начинают с нуля.');rmPut()}
+  const o=c[id],n={n:p.n,p:p.p,w:p.w,k:p.k,sn:p.sn};if(!o||o.p!==n.p||o.n!==n.n||o.w!==n.w||o.sn!==n.sn){if(!o&&live&&!run)toast(p.n+' в группе');c[id]=n;const l=Object.keys(c);if(l.length>40)delete c[l[0]];clearTimeout(rmT);rmT=setTimeout(save,1500)}
+  if(p.g&&!GM.seen.has(p.g.id)){GM.seen.add(p.g.id);if(live)rmCalled(p.g,p.n)}
+  rmSettle();if(run?.room){rmLive();rmTick()}else rmPaint()}
+function rmCalled(g,who){if(g.v!==GV)return toast('У вас разные версии приложения. Обновите его оба.');if(!unit(g.u))return;
+  if(GM.cd&&GM.cur){if(g.id<GM.cur.id)rmPlay(g);return}
+  if(!run&&V.tab==='class'&&sheet.hidden)return rmPlay(g);if(run?.room)return;
+  GM.inv=g;$('#inv')?.remove();const e=document.createElement('div');e.id='inv';e.setAttribute('role','alert');e.innerHTML=`<b>${h(who)} зовёт: ${MODES[g.m][0]}</b><div class="row"><button class="go" data-a="rminv">Играть</button><button data-a="rmno">Не сейчас</button></div>`;document.body.append(e);snd('flip');setTimeout(()=>e.remove(),25000)}
+// вопросы строятся из общего числа: у всех они одинаковые и в одном порядке
+function rmQs(g){const r=rnd(g.s),u=unit(g.u),all=UNITS.filter(x=>x.b===u.b).flatMap(x=>x.w),src=[...u.w,...(u.x||[]).filter(w=>w.x)],ws=shuf(src,r).slice(0,g.m==='l'?5:7);
+  const ay=ws=>{const o=[];for(const w of ws){const c=(w.l||[]).flatMap(l=>(AT.get(l)||[]).map(i=>[i,l])).filter(([i,l])=>A[i].l.length<15&&BYL.get(l)===w);if(c.length){const[i,l]=c[r()*c.length|0];o.push(qAyah(A[i],l,r))}}return o};
+  if(g.m==='l')return[...ws.map(w=>({w,card:1})),...ws.map(w=>qWord(w,0,r,all)),...ay(ws).slice(0,2),...shuf(ws,r).map(w=>qWord(w,1,r,all))];
+  const a=ay(shuf(u.w,r).filter(w=>!ws.includes(w))).slice(0,2),q=[...ws.map((w,i)=>qWord(w,i%2,r,all)),...a,qWho(r),qForm(r)];return shuf(q.slice(0,10),r)}
+function rmStart(m,u){if(!S.rm)return;const g={id:(Date.now().toString(36)+newCode(6)).toLowerCase(),m,u:u||V.ru||rmUnit(),s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:GV};GM.mine=g;GM.seen.add(g.id);rmPlay(g)}
+const rmUnit=()=>/^[123Q]-/.test(S.unit)?S.unit:'1-1';
+function rmPlay(g){audStop();clearInterval(timer);run=null;sheet.hidden=true;$('#inv')?.remove();clearInterval(GM.ci);Object.assign(GM,{cur:g,a:{id:g.id,i:0,c:0,s:0,m:'',f:0},end:0,cd:3,inv:null});V.tab='class';rmPut(true);render();scrollTo(0,0);snd('flip');
+  GM.ci=setInterval(()=>{if(--GM.cd>0){render();snd('flip');return}clearInterval(GM.ci);GM.cd=0;if(!S.rm)return render();start(rmQs(g),{title:MODES[g.m][0],room:g.m});if(g.m==='f'){clearInterval(rmTr);rmTr=setInterval(rmTick,250)}},1000)}
+const rmCount=()=>`<section class="play cdn"><h2>${MODES[GM.cur.m][0]}</h2><p>${h(uName(unit(GM.cur.u)))}</p><div class="cd" aria-live="assertive">${GM.cd}</div><p>${h(['Ты',...rmFoes().map(p=>p.n)].join(', '))}</p></section>`;
+function rmTrack(){const n=run.qs.filter(q=>!q.card).length,F=rmFoes().sort((a,b)=>b.a.c-a.a.c),lane=(nm,c,cl,s)=>`<div class="lane"><i class="${cl}" style="inset-inline-start:${Math.min(82,82*c/n)}%"></i><span>${h(nm)} · ${s}</span></div>`;
+  const all=run.good+F.reduce((x,p)=>x+p.a.c,0),goal=Math.ceil(n*(F.length+1)*.8);
+  return`<div class="track" id="rt">${run.room==='l'?`<p><b>Вместе верно: ${all} из ${goal}</b></p><progress max="${goal}" value="${Math.min(goal,all)}"></progress>`:''}${lane('я',run.good,'me',run.score)}${F.slice(0,5).map(p=>lane(p.n+(p.on||p.a.f?'':' (нет связи)'),p.a.c,'foe',p.a.s)).join('')}</div>`}
+function rmLive(){const e=$('#rt');if(e)e.outerHTML=rmTrack()}
+// после моего ответа: в «Кто быстрее» ждём остальных
+function rmAns(){const q=run.qs[run.i];Object.assign(GM.a,{i:run.i+1,c:run.good,s:run.score,m:run.marks});rmPut(true);rmLive();if(run.room!=='f')return false;run.at=Date.now();rmTick();return true}
+function rmTick(){if(run?.room!=='f')return clearInterval(rmTr);const q=run.qs[run.i],el=Date.now()-run.qt,c=$('#clock');
+  if(!q.done){if(c)c.textContent=Math.max(0,Math.ceil(LIM-el/1000))+' с';if(el>LIM*1000)answer(false);return}
+  if(run.adv===run.i)return;const w=rmFoes().filter(p=>p.on&&!p.a.f&&p.a.i<=run.i);if(c)c.textContent='';
+  if(w.length&&el<LIM*1000+3000){const f=$('#fb');if(f){f.className='';f.textContent='Ждём: '+w.map(p=>p.n).join(', ')}return}
+  run.adv=run.i;const f=$('#fb'),ok=rmFoes().filter(p=>p.a.m[run.i]==='■').map(p=>p.n);if((run.marks||'')[run.i]==='■')ok.unshift('ты');
+  if(f){f.className='';f.innerHTML=`${q.w?`<span class="ar" style="font-size:26px" lang="ar">${h(q.w.a)}</span> ${h(q.w.r)}<br>`:q.why?`<span class="ar" style="font-size:24px" lang="ar">${h(q.why)}</span><br>`:''}Верно: ${ok.length?h(ok.join(', ')):'никто'}`}
+  const r=run,i=run.i;setTimeout(()=>{if(run===r&&run.i===i)next()},2200)}
+function rmDone(r){clearInterval(rmTr);Object.assign(GM.a,{i:r.qs.length,c:r.good,s:r.score,m:r.marks||'',f:1});GM.n=r.qs.filter(q=>!q.card).length;GM.bad=[...new Map(r.done.filter(q=>q.w).map(q=>[q.w.a,q.w])).values()];GM.end=1;V.tab='class';rmPut(true);rmSettle();render();scrollTo(0,0)}
+function rmQuit(){const r=run;run=null;while((r.marks||'').length<r.i)r.marks=(r.marks||'')+'□';rmDone(r)}
+// победа считается один раз, когда закончили все, кто на связи
+function rmSettle(){const g=GM.cur;if(!g||!GM.a?.f||GM.done.has(g.id))return;const F=rmFoes();if(!F.length||F.some(p=>!p.a.f&&p.on))return;GM.done.add(g.id);S.rm.gm=(S.rm.gm||0)+1;
+  if(g.m==='l'){const n=GM.n*(F.length+1);if(GM.a.c+F.reduce((x,p)=>x+p.a.c,0)>=n*.8)xp(50)}else if(GM.a.s>0&&F.every(p=>p.a.s<=GM.a.s)){S.rm.w=(S.rm.w||0)+1;xp(50)}save();rmPut(true)}
+const marks=m=>`<span class="marks sm">${m.replace(/./g,x=>`<i class="${x==='■'?'y':''}"></i>`)}</span>`;
+function rmEnd(){const g=GM.cur,F=rmFoes(),me={me:1,n:S.nick||'Я',a:GM.a,on:1},T=[me,...F].sort((x,y)=>y.a.s-x.a.s),wait=F.filter(p=>!p.a.f&&p.on),all=T.reduce((x,p)=>x+p.a.c,0),goal=Math.ceil(GM.n*T.length*.8),top=T.filter(p=>p.a.s===T[0].a.s);
+  const ttl=wait.length?'Ждём остальных':g.m==='l'?all>=goal?'Цель взята вместе!':'Чуть-чуть не хватило':!F.length?'Готово':top.length>1?'Ничья':top[0].me?'Победа за тобой!':`${h(top[0].n)} впереди`;
+  return`<section class="play"><div class="win"><h2>${ttl}</h2><p>${g.m==='l'?`Вместе верно: ${all}, цель была ${goal}`:`Верно ${GM.a.c} из ${GM.n}`}</p></div><table class="rk"><tr><th></th><th>Верно</th><th>Очки</th></tr>${T.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}. ${h(p.n)}${p.me?' (я)':''}${marks(p.a.m)}</td><td>${p.a.c}</td><td>${p.a.f?p.a.s:p.on?p.a.s+'…':'вышел'}</td></tr>`).join('')}</table>${!F.length?'<p>Никто не успел присоединиться. Позови друзей в группу.</p>':''}${GM.bad?.length?`<h3>Повтори эти слова</h3>${GM.bad.map(wRow).join('')}`:''}<div class="row end"><button class="go" data-a="rmagain">Ещё раз</button><button class="wide" data-a="rmback">К группе</button></div></section>`}
+const rmTable=()=>{const s=S.rm.sn||0,P=Object.entries(S.rm.peers||{}).map(([id,p])=>({id,...p,...(p.sn!==s?{p:0,w:0}:{}),on:RO?.online(RO.peers.get(id))}));return[{me:1,n:S.nick||'Я',p:S.rm.p||0,w:S.rm.w||0,k:count(3),on:1},...P].sort((a,b)=>b.p-a.p||b.w-a.w)};
+const rmNet=()=>RO?.net?'':Date.now()-GM.try<9000?'Соединяюсь…':navigator.onLine===false?'Нет интернета. Очки сохранятся и появятся у друзей позже.':'Пока нет связи, пробую снова.';
+function rmList(){const T=rmTable(),on=T.filter(p=>p.on).length;return`<p id="rnet" class="mut">${rmNet()||`Сейчас здесь: ${on}`}</p><table class="rk"><tr><th></th><th>Очки</th><th>Побед</th></tr>${T.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}. <i class="dot${p.on?' on':''}" title="${p.on?'на связи':'не в сети'}"></i>${h(p.n)}${p.me?' (я)':''}</td><td>${p.p}</td><td>${p.w}</td></tr>`).join('')}</table>${T.length<2?'<p>Пока здесь только ты. Пришли друзьям код.</p>':''}`}
+function rmPaint(){if(run||V.tab!=='class')return;if(GM.end&&!GM.cd){if(sheet.hidden){const y=scrollY;render();scrollTo(0,y)}return}if(GM.cd)return;const e=$('#rlist');if(e)e.innerHTML=rmList()}
+function rmHtml(){
+  if(WEB&&!(db&&uid))return'<h2>С друзьями</h2><p>Войди в аккаунт Claude, чтобы играть с друзьями здесь. В приложении для Android аккаунт не нужен.</p>';
+  if(!S.rm)return`<h2>С друзьями</h2><p>Учитесь и играйте одновременно. В итогах видно, кто сколько собрал.</p><label for="rnick">Твоё имя</label><input id="rnick" maxlength="20" autocomplete="off" value="${h(S.nick)}"><div class="row"><button class="go" data-a="rmnew">Создать группу</button></div><label for="rcode">Код от друга</label><div class="row"><input id="rcode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="AB3K7Q"><button class="sun" data-a="rmjoin">Войти</button></div><p id="rmsg2" aria-live="polite"></p>`;
+  return`<h2>Группа <span class="cod">${h(S.rm.c)}</span></h2><div class="row"><button class="go" data-a="rmcall">Позвать друзей</button><button data-a="rmsum">Итоги</button></div><div id="rlist">${rmList()}</div><h3>Начать вместе</h3><label for="runit">Тема</label>${sel('runit',V.ru||rmUnit()).replace(/<option value="(my|S-\d+)".*?<\/option>/g,'')}<div class="games" style="margin-top:12px">${Object.entries(MODES).map(([k,[t,d]])=>`<button data-a="rmgo" data-m="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><p class="mut">Игра начнётся у всех, кто открыл «Класс». Остальным придёт приглашение внутри приложения.</p><details><summary>Настройки группы</summary><p class="mut">Уроки тоже приносят очки группе, даже без интернета: друзья увидят их, когда появится связь. Игра видна только тем, у кого есть код.</p><div class="row">${S.rm.cr?'<button data-a="rmzero">Начать новый счёт</button>':''}<button data-a="rmout">Выйти из группы</button></div></details>`}
+function rmEnter(code){const n=val('rnick').trim().slice(0,20),m=$('#rmsg2');if(!n)return void(m.textContent='Впиши своё имя.');const mk=!code&&code==='';code=mk?newCode(6):code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6||[...code].some(c=>!DU.includes(c)))return void(m.textContent='В коде 6 букв и цифр. Проверь его.');
+  S.nick=n;S.rm={c:code,cr:mk?1:0,sn:0,p:0,w:0,gm:0,peers:{}};delete draft.rcode;delete draft.rnick;save();render();scrollTo(0,0);rmConnect()}
+const rmCallText=()=>`Учим арабский вместе в «Каляме». Код группы: ${S.rm.c}\nОткрой раздел «Класс» и впиши код.\nПриложение: ${WEB?APP:'https://github.com/lisan-arabic/kalyam'}`;
+function rmCall(){const t=rmCallText();if(window.Phone?.share)return Phone.share(t);if(navigator.share)return navigator.share({text:t}).catch(()=>{});copy(t,$('[data-a=rmcall]'))}
+const rmSumText=()=>`Итоги группы ${S.rm.c}\n${rmTable().map((p,i)=>`${i+1}. ${p.n}: ${p.p} очков, побед ${p.w}, знает слов ${p.k}`).join('\n')}`;
+function rmSum(){const T=rmTable(),P=[T[1],T[0],T[2]];sheet.innerHTML=`<div role="dialog" aria-label="Итоги"><h2>Кто сколько собрал</h2><div class="pod">${P.map((p,i)=>p?`<div class="p${[2,1,3][i]}"><b>${h(p.n)}</b><span>${p.p}</span><i>${[2,1,3][i]}</i></div>`:'').join('')}</div><table class="rk"><tr><th></th><th>Очки</th><th>Побед</th><th>Знает слов</th></tr>${T.map((p,i)=>`<tr class="${p.me?'me':''}"><td>${i+1}. ${h(p.n)}</td><td>${p.p}</td><td>${p.w}</td><td>${p.k}</td></tr>`).join('')}</table><div class="row"><button class="go wide" data-a="close">Закрыть</button><button data-a="rmcopy">Скопировать</button></div></div>`;sheet.hidden=false}
+const twice=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.textContent=t;setTimeout(()=>{if(b.isConnected)render()},4000);return false};
+function rmZero(d,b){if(!twice(b||$('[data-a=rmzero]'),'Точно обнулить у всех?'))return;Object.assign(S.rm,{sn:(S.rm.sn||0)+1,p:0,w:0,gm:0});save();rmPut(true);render()}
+function rmOut(d,b){if(!twice(b||$('[data-a=rmout]'),'Точно выйти?'))return;RO?.leave();RO=null;S.rm=null;Object.assign(GM,{cur:null,a:null,mine:null,end:0,cd:0});save();render();scrollTo(0,0)}
 
 /* ---------- экраны ---------- */
 const wRow=w=>`<div class="w"><button class="t" data-a="word" data-w="${h(w.a)}"><span class="ar s${sOf(w)}" lang="ar">${h(w.a)}</span>${h(w.r)}</button><button class="st s${sOf(w)}" data-a="cycle" data-w="${h(w.a)}">${ST[sOf(w)]}</button></div>`;
@@ -544,9 +635,9 @@ quran(){
     b+=`<details id="dset" ${V.set?'open':''}><summary>${sc==='mine'?'Все мои слова':h(unit(sc).ru)}</summary><label for="scope">Слова</label>${sel('scope',sc,`<option value="mine" ${sc==='mine'?'selected':''}>Все, что учу и знаю слабо</option>`)}<div class="row"><button data-a="z" data-z="1" aria-pressed="${z===1}">Один аят</button><button data-a="z" data-z="3" aria-pressed="${z===3}">По 3 аята подряд</button></div></details>${legend()}`;
     b+=r.length?r.map(x=>z===1?ayahBlock(A[x.i],tg):`<h3>${h(cite(A[x.i]))}–${A[x.i+z-1].v}</h3>`+A.slice(x.i,x.i+z).map(a=>ayahBlock(a,tg)).join('')).join('')+'<div class="row"><button data-a="more">Показать ещё</button></div>':'<p>Здесь пока пусто. Пройди урок, и аяты с твоими словами появятся тут.</p>';
   }else if(V.s){const s=Q[V.s-1],as=A.filter(a=>a.s===V.s),n=V.sn||20;
-    b+=`<div class="row"><button data-a="allsura">Все суры</button></div><h2>${s[0]}. ${h(s[3])} <span class="ar" lang="ar">${h(s[1])}</span></h2><p class="mut">Знакомо слов: ${Math.round(100*cov(as.flatMap(a=>a.l)))}%</p>${legend()}`+as.slice(0,n).map(a=>ayahBlock(a)).join('')+(as.length>n?'<div class="row"><button data-a="sn">Дальше</button></div>':'');
+    b+=`<div class="row"><button data-a="allsura">Все суры</button></div><h2>${s[0]}. ${h(s[3])} <span class="ar" lang="ar">${h(s[1])}</span></h2><p class="mut">Знакомо слов: ${Math.round(100*cov(as.flatMap(a=>a.l)))}%</p>${AUD?`<div class="row"><button class="go" id="seq" data-a="seq">${auSeq&&auI>=0?'Остановить':'Слушать суру'}</button>${rcBtn()}</div>${sndRow()}`:''}${legend()}`+as.slice(0,n).map(a=>ayahBlock(a)).join('')+(as.length>n?'<div class="row"><button data-a="sn">Дальше</button></div>':'');
   }else{const l=Q.map(s=>({s,c:cov(s.f)}));if(V.o!=='num')l.sort((a,b)=>b.c-a.c||a.s.f.length-b.s.f.length);
-    b+=`<div class="row"><button data-a="o" data-o="cov" aria-pressed="${V.o!=='num'}">Сначала знакомые</button><button data-a="o" data-o="num" aria-pressed="${V.o==='num'}">По порядку</button></div><div class="list">${l.map(({s,c})=>`<button class="item" data-a="sura" data-s="${s[0]}"><b><span>${s[0]}. ${h(s[3])}</span><span class="ar" lang="ar">${h(s[1])}</span></b><div class="stack" title="Знакомо ${Math.round(c*100)}% слов"><i class="b3" style="width:${c*100}%"></i></div></button>`).join('')}</div>`}
+    b+=`<div class="row"><button data-a="o" data-o="cov" aria-pressed="${V.o!=='num'}">Сначала знакомые</button><button data-a="o" data-o="num" aria-pressed="${V.o==='num'}">По порядку</button></div>${sndRow()}<div class="list">${l.map(({s,c})=>`<button class="item" data-a="sura" data-s="${s[0]}"><b><span>${s[0]}. ${h(s[3])}</span><span class="ar" lang="ar">${h(s[1])}</span></b><div class="stack" title="Знакомо ${Math.round(c*100)}% слов"><i class="b3" style="width:${c*100}%"></i></div></button>`).join('')}</div>`}
   return b+`<details><summary>Источник текста: Tanzil.net</summary><p class="mut">Текст: издание Комплекса имени короля Фахда (Медина), хафс от Асыма. Приложение показывает его без каких-либо изменений, цветом отмечаются только слова на экране. Текст сверен с <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project (tanzil.net)</a>, оттуда же перевод смыслов Эльмира Кулиева. Разметка слов: Quranic Arabic Corpus, возможны неточности.</p><p class="mut">3D-модели: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. Авторы фото указаны в карточках слов.</p></details>`},
 forms(){
   const vs=verbW(),v=vs.find(w=>w.a===V.v)||vs.find(w=>w.a==='كَتَبَ'),t=V.t||0,f=forms(v.a,t),p=t===3?IMP:PRON.map((_,i)=>i),k=V.k||0,wh=WHO[k];
@@ -558,10 +649,10 @@ games(){return`<h2>Игры</h2>${GAMES().map(([t,g],i)=>`${i?`<h3>${t}</h3>`:''
 class(){
   const wk=week(),ps=players.map(p=>({...p,wxp:p.wk===wk?Number(p.wxp)||0:0})).sort((a,b)=>b.wxp-a.wxp),sum=ps.reduce((n,p)=>n+p.wxp,0),goal=Math.max(1000,ps.length*700);
   const D=Object.entries(S.duels).sort((a,b)=>b[1].t-a[1].t).slice(0,6);
-  return`<h2>Дуэль</h2><label for="dunit">Тема</label>${sel('dunit',V.du||(S.unit==='my'?'2-1':S.unit)).replace(/<option value="(my|S-\d+)".*?<\/option>/g,'')}<div class="row"><button class="go" data-a="newduel">Создать вызов</button></div><label for="code">Код друга</label><div class="row"><input id="code" autocomplete="off" placeholder="21-AB3K"><button class="sun" data-a="join">Принять</button></div><p id="msg" aria-live="polite"></p>
+  if(GM.cd)return rmCount();if(GM.end)return rmEnd();return`${rmHtml()}<details><summary>Дуэль по коду, без общей игры</summary><label for="dunit">Тема</label>${sel('dunit',V.du||(S.unit==='my'?'2-1':S.unit)).replace(/<option value="(my|S-\d+)".*?<\/option>/g,'')}<div class="row"><button class="go" data-a="newduel">Создать вызов</button></div><label for="code">Код друга</label><div class="row"><input id="code" autocomplete="off" placeholder="21-AB3K"><button class="sun" data-a="join">Принять</button></div><p id="msg" aria-live="polite"></p></details>
   ${D.length?`<h3>Мои дуэли</h3><table>${D.map(([c,d])=>{const o=ps.filter(p=>p.id!==uid&&p.duels?.[c]);return`<tr><td>${h(dTitle(c))}</td><td>я: ${h(d.s)}${o.map(p=>`<br>${h(p.nick)}: ${h(p.duels[c].s)}`).join('')}</td></tr>`}).join('')}</table>`:''}
-  <h2>Рейтинг недели</h2>${db&&uid?`<label for="nick">Твоё имя (его увидят одноклассники)</label><div class="row"><input id="nick" maxlength="24" value="${h(S.nick)}"><button data-a="nick">Сохранить</button></div>${ps.length?`<p>Общая цель класса: ${sum} из ${goal} очков</p><progress max="${goal}" value="${Math.min(goal,sum)}"></progress><table><tr><th>Имя</th><th>Очки</th><th>Знает слов</th><th>Где караван</th></tr>${ps.map(p=>`<tr><td>${h(p.nick)}${p.id===uid?' (я)':''}</td><td>${p.wxp}</td><td>${h(p.known)}</td><td>${h(Road.at(Math.max(0,Number(p.road)||0)).a.ru)}</td></tr>`).join('')}</table>`:'<p>Пока никого. Впиши имя, и ты будешь первым.</p>'}${S.nick&&loaded&&!canShare?'<p class="mut">Если имя не появилось в таблице, у тебя нет права записи: попроси владельца пригласить тебя редактором. Дуэли по коду работают и без этого.</p>':''}`:'<p>Рейтинг откроется, когда ты войдёшь в аккаунт Claude. Дуэли по коду работают и так.</p>'}
-  <h2>Мой прогресс</h2>${remRow()}${upRow()}<div class="row"><button data-a="mute">${S.mute?'Включить звуки':'Выключить звуки'}</button></div><div class="nums"><div><div class="num s3">${count(3)}</div>знаю</div><div><div class="num s2">${count(2)}</div>слабо</div><div><div class="num s1">${count(1)}</div>учу</div><div><div class="num">${covered().toFixed(1).replace('.',',')}%</div>слов Корана</div><div><div class="num">${UNITS.filter(x=>x.s&&!suraLeft(x.s)).length}/${UNITS.filter(x=>x.s).length}</div>сур раскрыто</div><div><div class="num">${S.xp}</div>очков</div></div><details><summary>Перенести на другое устройство</summary><label for="bak">Копия прогресса</label><textarea id="bak" rows="3" placeholder="Нажми «Показать мою копию» или вставь сюда сохранённую"></textarea><div class="row"><button data-a="bakget">Показать мою копию</button><button data-a="bakset">Загрузить вставленную</button></div><p id="msg2" aria-live="polite"></p></details>`}
+  ${db&&uid?`<h2>Рейтинг недели</h2><label for="nick">Твоё имя (его увидят одноклассники)</label><div class="row"><input id="nick" maxlength="24" value="${h(S.nick)}"><button data-a="nick">Сохранить</button></div>${ps.length?`<p>Общая цель класса: ${sum} из ${goal} очков</p><progress max="${goal}" value="${Math.min(goal,sum)}"></progress><table><tr><th>Имя</th><th>Очки</th><th>Знает слов</th><th>Где караван</th></tr>${ps.map(p=>`<tr><td>${h(p.nick)}${p.id===uid?' (я)':''}</td><td>${p.wxp}</td><td>${h(p.known)}</td><td>${h(Road.at(Math.max(0,Number(p.road)||0)).a.ru)}</td></tr>`).join('')}</table>`:'<p>Пока никого. Впиши имя, и ты будешь первым.</p>'}${S.nick&&loaded&&!canShare?'<p class="mut">Если имя не появилось в таблице, у тебя нет права записи: попроси владельца пригласить тебя редактором. Дуэли по коду работают и без этого.</p>':''}`:''}
+  <h2>Мой прогресс</h2>${remRow()}${sndRow()}${upRow()}<div class="row"><button data-a="mute">${S.mute?'Включить звуки':'Выключить звуки'}</button></div><div class="nums"><div><div class="num s3">${count(3)}</div>знаю</div><div><div class="num s2">${count(2)}</div>слабо</div><div><div class="num s1">${count(1)}</div>учу</div><div><div class="num">${covered().toFixed(1).replace('.',',')}%</div>слов Корана</div><div><div class="num">${UNITS.filter(x=>x.s&&!suraLeft(x.s)).length}/${UNITS.filter(x=>x.s).length}</div>сур раскрыто</div><div><div class="num">${S.xp}</div>очков</div></div><details><summary>Перенести на другое устройство</summary><label for="bak">Копия прогресса</label><textarea id="bak" rows="3" placeholder="Нажми «Показать мою копию» или вставь сюда сохранённую"></textarea><div class="row"><button data-a="bakget">Показать мою копию</button><button data-a="bakset">Загрузить вставленную</button></div><p id="msg2" aria-live="polite"></p></details>`}
 };
 function head(){document.body.classList.toggle('on',!!run);document.body.dataset.tab=V.tab;if(V.tab==='lesson'&&(V.u||V.all))document.body.dataset.sub=V.u?'u':'a';else delete document.body.dataset.sub;
   $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" ${V.tab===t[0]||V.tab==='forms'&&t[0]==='lesson'?'aria-current="page"':''}>${t[1]}</button>`).join('')}
@@ -624,13 +715,13 @@ const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.textContent
 /* ---------- нажатия ---------- */
 const ACT={
 upopen:()=>upSheet(),upchk:()=>{UP.updCheck();upSheet()},upgo:()=>{UP.updStart();upSheet()},upallow:()=>UP.updAllow(),
-aud:d=>{const i=+d.i;if(auI===i)audStop();else{rcI=i;audPlay(i)}},rcs:()=>{if(auI>=0)rcI=auI;else rcI=-1;rcSheet()},rc:d=>{S.rc=d.k;save();const i=auI>=0?auI:rcI;if(!run&&!$('.win'))render();rcSheet();if(AUD&&i>=0)audPlay(i)},
+aud:d=>{const i=+d.i;if(auI===i){audStop();seqMark()}else{auSeq=false;rcI=i;audPlay(i);seqMark()}},seq:()=>{if(auSeq&&auI>=0){audStop();seqMark()}else seqGo(A.find(a=>a.s===V.s).i)},sndget:()=>SNP.audLoad(),rcs:()=>{if(auI>=0)rcI=auI;else rcI=-1;rcSheet()},rc:d=>{S.rc=d.k;save();const i=auI>=0?auI:rcI;if(!run&&!$('.win'))render();rcSheet();if(AUD&&i>=0)audPlay(i)},
 phon:()=>{const t=$('#rtime').value||'20:00';V.rt=null;remTell();PH.remSet(t);if(!run&&Q.length&&!$('.win'))render();phoneRem()},phoff:()=>{PH.remSet('');V.rt=null;if(!$('.win'))render();phoneRem('Напоминание выключено.')},phtest:()=>{remTell();PH.remTest();$('#rmsg').textContent='Пример отправлен, посмотри в шторке уведомлений.'},phset:()=>PH.remSettings(),
 road:roadSheet,remind:remSheet,rt:d=>{V.rt=d.t;remSheet()},remgo:()=>{S.rem=$('#rtime').value||'20:00';save();$('#rmsg').textContent='Сохрани событие в открывшемся календаре: без этого напоминания не будет.'},
 remics:async()=>{const t=$('#rtime').value||'20:00',m=$('#rmsg');try{if(dl)await dl.save({filename:'arabic.ics',data:ics(t)});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(t)],{type:'text/calendar'}));a.download='arabic.ics';a.click()}S.rem=t;save();m.textContent='Открой скачанный файл и нажми «Добавить». Тогда телефон начнёт напоминать.'}catch{m.textContent='Файл не сохранился. Попробуй Google Календарь.'}},
 pickb:d=>{S.unit=d.u;save();render()},
 tile:d=>{const q=run.qs[run.i];if(q.done)return;q.got.push(+d.i);render();if(q.got.length===q.ls.length)answer(q.got.map(i=>q.ls[i]).join(' ')===q.t.join(' '))},untile:()=>{const q=run.qs[run.i];if(q.done||q.got.length<2)return;q.got.pop();render()},
-tab:d=>{if(d.t===V.tab&&!run){V.u=V.s=V.all=null;V.fq='';go(d.t)}else{const same=location.hash.slice(1)===d.t;location.hash=d.t;if(same)go(d.t)}},home:()=>go(V.tab),totopic:d=>{V.u=d.u;go('lesson')},quit:()=>{if(run?.duel&&(run.i||run.qs[0].done)){while((run.marks||'').length<run.qs.length)run.marks=(run.marks||'')+'□';return finish()}go(V.tab)},
+tab:d=>{if(d.t===V.tab&&!run){V.u=V.s=V.all=null;V.fq='';go(d.t)}else{const same=location.hash.slice(1)===d.t;location.hash=d.t;if(same)go(d.t)}},home:()=>go(V.tab),totopic:d=>{V.u=d.u;go('lesson')},quit:()=>{if(run?.room)return rmQuit();if(run?.duel&&(run.i||run.qs[0].done)){while((run.marks||'').length<run.qs.length)run.marks=(run.marks||'')+'□';return finish()}go(V.tab)},
 lesson,goal:goalRun,due:()=>start(shuf(due()).slice(0,20).map(w=>qHard(w,Math.random()<.5)),{title:'Повторение'}),
 book:d=>{V.bk=d.b;render()},task:d=>{const qs=taskQ(d.k,wordsOf(V.u));if(qs.length)start(qs,{title:TASK[d.k],back:V.u});if(run?.qs[0].ear)say(run.qs[0].ear)},
 gap:d=>{const b=UNITS.filter(u=>u.b===(d.b||'1')).flatMap(u=>u.w),n=b.filter(w=>!sOf(w));start(shuf(n.length?n:b).slice(0,20).map(w=>qWord(w)),{title:`Проверка книги ${d.b||1}`,check:1})},
@@ -657,6 +748,7 @@ ans:(d,b)=>{const q=run.qs[run.i];answer(q.o[+d.i]===q.good,b)},next,letter:d=>{
 unletter:()=>{const q=run.qs[run.i];if(q.done)return;q.got.pop();render()},skip:()=>answer(false),pair:d=>pair(+d.i),tw:d=>tw(+d.p,+d.i),
 blearn:d=>lesson(d.u),bmore:d=>{V.bx=d.u;render()},bcheck:d=>{const x=bookOf(d.u),k=x.filter(w=>sOf(w));start(shuf(k.length>7?k:x).slice(0,20).map(w=>qWord(w)),{title:'Проверка слов книги',check:1})},
 again:()=>start(V.bad.map(byA).filter(Boolean).flatMap(w=>[qWord(w),qWord(w,1)]),{title:'Работа над ошибками'}),
+rmnew:()=>rmEnter(''),rmjoin:()=>rmEnter(val('rcode')),rmgo:d=>rmStart(d.m),rmagain:()=>rmStart(GM.cur.m,GM.cur.u),rmback:()=>{GM.end=0;render();scrollTo(0,0)},rminv:()=>{$('#inv')?.remove();if(GM.inv)rmPlay(GM.inv)},rmno:()=>$('#inv')?.remove(),rmcall:rmCall,rmsum:rmSum,rmcopy:d=>copy(rmSumText(),$('[data-a=rmcopy]')),rmzero:rmZero,rmout:rmOut,
 newduel:()=>duel(val('dunit').replace('-','')+'-'+Array.from({length:4},()=>DU[Math.random()*DU.length|0]).join('')),
 join:()=>{if(!duel(val('code')))$('#msg').textContent='Такого кода нет. Он выглядит так: 21-AB3K';else delete draft.code},copy:(d,b)=>copy(val(d.f),b),
 nick:()=>{S.nick=val('nick').trim();save();render()},say:d=>say(d.t),close:()=>{sheet.hidden=true},
@@ -668,8 +760,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(b)return ACT[b.dataset.a]?.(b.dataset,b);
   const l=e.target.closest('.q [data-l]');if(!l)return;const n=+l.dataset.l,q=run?.qs?.[run.i];
   if(q?.tap&&!q.done){answer(n===q.l||!!q.w?.l?.includes(n),l);return}if(q?.show)return;if(!run||q?.done)card(BYL.get(n),n,l.textContent)});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='scope'){V.sc=t.value;V.n=12;V.set=0;render()}if(t.id==='verb'){V.v=t.value;render()}if(t.id==='dunit')V.du=t.value;if(t.id==='rtime'&&t.value){V.rt=t.value;if($('#gcal'))$('#gcal').href=gcal(t.value);sheet.querySelectorAll('[data-a=rt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t.value))}});
-document.addEventListener('input',e=>{if(e.target.id==='fq'){V.fq=e.target.value;V.fn=0;return reFind()}if(e.target.dataset?.dn&&V.dn)V.dn.o[+e.target.dataset.dn][e.target.dataset.f]=e.target.value;if(['add','code','newru','bak','nick','dlg'].includes(e.target.id))draft[e.target.id]=e.target.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='scope'){V.sc=t.value;V.n=12;V.set=0;render()}if(t.id==='verb'){V.v=t.value;render()}if(t.id==='dunit')V.du=t.value;if(t.id==='runit')V.ru=t.value;if(t.id==='rtime'&&t.value){V.rt=t.value;if($('#gcal'))$('#gcal').href=gcal(t.value);sheet.querySelectorAll('[data-a=rt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t.value))}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){V.fq=e.target.value;V.fn=0;return reFind()}if(e.target.dataset?.dn&&V.dn)V.dn.o[+e.target.dataset.dn][e.target.dataset.f]=e.target.value;if(['add','code','newru','bak','nick','dlg','rcode','rnick'].includes(e.target.id))draft[e.target.id]=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fq')return e.target.blur();if(e.key==='Escape')sheet.hidden=true;if(/^[1-4]$/.test(e.key)&&run?.qs&&!/INPUT|TEXTAREA/.test(e.target.tagName))app.querySelectorAll('[data-a=ans]')[e.key-1]?.click()});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -684,7 +776,7 @@ async function boot(old){
     LEM.forEach((l,i)=>{if(l[1]){if(!KIN.has(l[1]))KIN.set(l[1],[]);KIN.get(l[1]).push(i)}});
     TOK=LEM.reduce((n,x)=>n+x[2],0);Q=q;index();if(!unit(S.unit))S.unit='2-1';
     Object.assign(V,old?.V);Object.assign(draft,old?.draft);if(location.hash)V.tab=location.hash.slice(1);V.tab=OLD[V.tab]||V.tab;if(!VIEW[V.tab])V.tab='lesson';
-    if(old?.run){run=old.run;if(run.limit||run.two)run=null;else run.qs?.forEach(q=>{if(q.w)q.w=WORDS.find(w=>w.a===q.w.a)||q.w})}render();remTell();upAuto();connect();
+    if(old?.run){run=old.run;if(run.limit||run.two)run=null;else run.qs?.forEach(q=>{if(q.w)q.w=WORDS.find(w=>w.a===q.w.a)||q.w})}render();remTell();upAuto();connect();rmConnect();
   }catch(e){$('#load')?$('#load').textContent='Не удалось загрузить данные. Обнови страницу.':console.error(e)}
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({V,draft,run:run?.qs||run?.story?JSON.parse(JSON.stringify(run)):null}));

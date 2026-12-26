@@ -63,7 +63,9 @@ public class Main extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                return HOST.equals(u.getHost()) ? file(u.getPath()) : null;
+                if (!HOST.equals(u.getHost())) return null;
+                String p = u.getPath();
+                return p != null && p.startsWith("/q/") && p.length() == 10 ? sound(p.substring(3), u) : file(p);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 if (HOST.equals(Uri.parse(url).getHost())) return false;
@@ -73,6 +75,7 @@ public class Main extends Activity {
         });
         setContentView(web);
         Update.seen = seen;
+        Sound.seen = heard;
         web.loadUrl("https://" + HOST + "/index.html");
         tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
             @Override public void onInit(int st) {
@@ -83,6 +86,12 @@ public class Main extends Activity {
                 } catch (RuntimeException e) { }
             }
         });
+    }
+
+    WebResourceResponse sound(String name, Uri u) {
+        Map<String, String> h = new HashMap<String, String>();
+        try { return new WebResourceResponse("audio/ogg", null, 200, "OK", h, Sound.part(this, name, u.getQueryParameter("o"), u.getQueryParameter("n"))); }
+        catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new ByteArrayInputStream(new byte[0])); }
     }
 
     WebResourceResponse file(String path) {
@@ -116,7 +125,21 @@ public class Main extends Activity {
         } });
     } };
 
+    final Sound.Seen heard = new Sound.Seen() { @Override public void changed() {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("window.__aud&&__aud()", null);
+        } });
+    } };
+
     class Bridge {
+        @JavascriptInterface public String audState() { return Sound.json(Main.this); }
+        @JavascriptInterface public boolean audHas(int s) { return Sound.has(Main.this, s); }
+        @JavascriptInterface public void audLoad() { Sound.load(getApplicationContext()); }
+        @JavascriptInterface public void share(final String t) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)); } catch (RuntimeException e) { }
+            } });
+        }
         @JavascriptInterface public String updGet() { return Update.json(Main.this); }
         @JavascriptInterface public void updCheck() { Update.check(getApplicationContext()); }
         @JavascriptInterface public void updStart() { Update.start(getApplicationContext()); }
@@ -165,6 +188,7 @@ public class Main extends Activity {
     @Override protected void onDestroy() {
         voice = false;
         if (Update.seen == seen) Update.seen = null;
+        if (Sound.seen == heard) Sound.seen = null;
         if (tts != null) tts.shutdown();
         if (web != null) { ((android.view.ViewGroup) web.getParent()).removeView(web); web.destroy(); }
         super.onDestroy();

@@ -8,7 +8,7 @@
  window.__back=()=>{
   const sh=document.getElementById('sheet');if(sh&&!sh.hidden){sh.hidden=true;return true}
   for(const e of[...document.body.children].reverse()){const r=e.shadowRoot;if(r){const b=['.alt','#x','#out','#q'].map(s=>[...r.querySelectorAll(s)].find(vis)).find(Boolean)||[...r.querySelectorAll('button')].find(x=>vis(x)&&/Выйти|Назад/.test(x.textContent));if(b){b.click();return true}}}
-  for(const s of['[data-a=quit]','[data-a=back]','[data-a=closeall]','[data-a=unforms]','[data-a=totopic]','.play [data-a=home]']){const b=document.querySelector(s);if(vis(b)){b.click();return true}}
+  for(const s of['[data-a=quit]','[data-a=rmback]','[data-a=back]','[data-a=closeall]','[data-a=unforms]','[data-a=totopic]','.play [data-a=home]']){const b=document.querySelector(s);if(vis(b)){b.click();return true}}
   const t=document.querySelector('#nav [data-t=lesson]');if(t&&!t.hasAttribute('aria-current')){t.click();return true}
   return false}
 })();

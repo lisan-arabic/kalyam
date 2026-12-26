@@ -86,6 +86,7 @@ public class Update extends BroadcastReceiver {
             try {
                 File f = download(c, latest);
                 verify(c, f, latest);
+                Sound.keep(c);
                 install(c, f);
             } catch (Exception e) { error = e instanceof SecurityException ? "bad" : "net"; busy = false; go("err"); return; }
             busy = false;
