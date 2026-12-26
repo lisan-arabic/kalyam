@@ -11,7 +11,7 @@ for n in z.namelist():
         assert '..' not in n;os.makedirs(os.path.dirname(T+n),exist_ok=True);open(T+n,'wb').write(z.read(n))
 sha=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest()
 assert sha(W+'data/quran.json')==sha(A+'data/quran.json')=='6090a152e1b6e0b361a5a1ce83c5d3e73ef59f33247be12d6e249173e09cc3f5','Коран отличается'
-for f in glob.glob(A+'data/*.json')+[A+'app.js',A+'road.js',A+'style.css',A+'index.html',A+'g/look.js',A+'g/voice.js']:
+for f in glob.glob(A+'data/*.json')+glob.glob(A+'g/r/*')+[A+'app.js',A+'road.js',A+'style.css',A+'index.html',A+'g/look.js',A+'g/voice.js']:
     shutil.copy(f,W+os.path.relpath(f,A))
 shutil.copy(K+'phone.js',W);shutil.copy(K+'update.txt',T+'assets/')
 def ed(f,*P):
