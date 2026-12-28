@@ -8,12 +8,12 @@ for d in('assets','res','obj','dex','mf'):assert not os.path.exists(T+d),'раб
 for d in('obj','dex','mf'):os.makedirs(T+d)
 W=T+'assets/www/';z=zipfile.ZipFile(old)
 for n in z.namelist():
-    if n.startswith('assets/www/') and not n.startswith('assets/www/q/') and not n.endswith('/'):
+    if n.startswith('assets/www/') and not n.startswith(('assets/www/q/','assets/www/g/','assets/www/road.js','assets/www/w/')) and not n.endswith('/'):
         assert '..' not in n;os.makedirs(os.path.dirname(T+n),exist_ok=True);open(T+n,'wb').write(z.read(n))
 sha=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest()
 assert sha(W+'data/quran.json')==sha(A+'data/quran.json')=='6090a152e1b6e0b361a5a1ce83c5d3e73ef59f33247be12d6e249173e09cc3f5','Коран отличается'
-for f in glob.glob(A+'data/*.json')+glob.glob(A+'g/r/*')+[A+'app.js',A+'road.js',A+'room.js',A+'style.css',A+'index.html',A+'g/look.js',A+'g/voice.js']:
-    shutil.copy(f,W+os.path.relpath(f,A))
+for f in glob.glob(A+'data/*.json')+glob.glob(A+'g/*.js')+glob.glob(A+'w/*')+[A+'app.js',A+'room.js',A+'style.css',A+'index.html']:
+    os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
 shutil.copy(K+'phone.js',W);shutil.copy(K+'update.txt',T+'assets/')
 def ed(f,*P):
     s=open(W+f).read()
@@ -26,7 +26,7 @@ if Q:
 s=open(W+'index.html').read()
 s,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]+>','<link rel="stylesheet" href="fonts.css">',s);assert n==1
 s,n=re.subn(r'<meta name="claude:search"[^>]*>\n?','',s);assert n==1
-assert s.count('<script src="road.js">')==1;s=s.replace('<script src="road.js">','<script src="phone.js"></script>\n<script src="road.js">');open(W+'index.html','w').write(s)
+assert s.count('<script src="objects.js">')==1;s=s.replace('<script src="objects.js">','<script src="phone.js"></script>\n<script src="objects.js">');open(W+'index.html','w').write(s)
 v=open(W+'style.css').read();L=re.findall(r'(--\w+):light-dark\(([^,()]+),([^()]+)\)',v);assert len(L)>=11
 open(W+'style.css','w').write(v+'\n@supports not (color:light-dark(red,blue)){:root{'+''.join(f'{a}:{b};' for a,b,_ in L)+'}@media(prefers-color-scheme:dark){:root{'+''.join(f'{a}:{b};' for a,_,b in L)+'}}}\n')
 shutil.copytree(key+'/res',T+'res')
