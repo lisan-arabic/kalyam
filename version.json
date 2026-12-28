@@ -1,8 +1,8 @@
 {
- "code": 10,
- "name": "1.9",
+ "code": 11,
+ "name": "1.9.1",
  "notes": "Знакомые слова больше не мешают учить: отметь их сразу, они вернутся только в повторении, зелёным\nФото вместо перевода, русский перевод по нажатию\nДве новые игры: «Вязь» и «Слои». Старые игры и всё лишнее убраны",
- "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.9.apk",
- "size": 45228569,
- "sha256": "9106b2b368675ba95362e2e27f34c214235056d04b0a15a54ae90c6f2c637ef2"
+ "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.9.1.apk",
+ "size": 44814021,
+ "sha256": "cfcaa12976bfc55fb23af988dfe991bc87e3968359cb0c04f5c85105c6036760"
 }
