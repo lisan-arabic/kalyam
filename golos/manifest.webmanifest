@@ -1,0 +1,1 @@
+{"name": "Мой голос", "short_name": "Мой голос", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#F3F5F2", "theme_color": "#0E6B4F", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

@@ -1,0 +1,13 @@
+Pocket TTS russian: independent ONNX redistribution, not upstream endorsement.
+Original model: https://huggingface.co/ArtShtorm/Shtorm-PocketTTS-RU/tree/33f6c328d62c4da5c1227bbe081e89b574a6183a
+Kyutai Pocket TTS and Mimi model components: CC BY 4.0.
+Fine-tune publisher: ArtShtorm/Shtorm-PocketTTS-RU; declares cc-by-4.0. Retain both upstream and fine-tune attribution.
+Standard: KevinAHM/lomotron exporter layout, INT8 weights and FP32 caches.
+Fast: VolgaGerm/PocketTTS.cpp exporter with Sonata hybrid adaptation; INT8 main, FP32 flow/codec, FP16 attention caches.
+Conversion/integration: Jim Grimsby Jr., with ChatGPT assistance.
+Some empty shared encoder tensors were restored from the original Kyutai Mimi encoder; target LM, projection and decoder retained.
+Graph int8 suffix is a native ABI filename, not a claim that every graph is INT8.
+
+Voice recordings/banks are not included. Use permitted recordings and retain their separate notices.
+Do not impersonate real people or present synthetic speech as genuine recordings. Obtain explicit lawful consent where required.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
