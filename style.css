@@ -164,6 +164,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .cl button:has(img){padding:0 12px 0 0;overflow:hidden}.cl button:has(img:last-child){padding:0}.gm .cl img{width:54px;height:40px;margin:0;border-radius:0}.cl.many button{min-height:34px;font-size:14px;padding-block:3px}.cl.many button:has(img){padding-block:0}.gm .cl.many img{height:36px;width:50px}.cl.many small{display:none}
 .cl.many button:has(img){padding:0;gap:0}.cl.many button.f:has(em){padding:3px 12px;gap:7px}@media(max-height:690px){.cardw>img{height:200px;aspect-ratio:auto}}
 
+.upl{display:block;margin:28px auto 0;background:none;border:0;color:var(--mut);font-size:14px;font-weight:500;min-height:44px;padding:8px 14px}
+
 @supports not (color:light-dark(red,blue)){:root{--bg:#fff;--soft:#eef4f4;--ink:#0d2226;--mut:#51676b;--line:#d3e0e0;--saf:#0b626a;--learn:#1557c9;--weak:#c0341d;--known:#0f7a3a;--mark:#d3efed;--sea:#cfe6e8;--land:#f1e6cf;--way:#a8471f;}@media(prefers-color-scheme:dark){:root{--bg:#0b1a1d;--soft:#15292d;--ink:#eaf4f3;--mut:#9db5b6;--line:#29444a;--saf:#13767f;--learn:#86b4ff;--weak:#ff9a7d;--known:#62d18c;--mark:#17494e;--sea:#0a2a30;--land:#2b3a36;--way:#ffb27a;}}}
 
 /* версия для экрана «Домой» */
