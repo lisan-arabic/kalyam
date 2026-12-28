@@ -1,8 +1,8 @@
 {
- "code": 12,
- "name": "1.9.2",
- "notes": "Кнопка «Проверить обновление» теперь внизу главного экрана\nНовая версия находится сама, даже если приложение давно не закрывали",
- "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.9.2.apk",
- "size": 44814021,
- "sha256": "32402958d89031c9fae52557ceeb7bce45080c20e7c301040fcda1a0e1656b51"
+ "code": 13,
+ "name": "1.9.3",
+ "notes": "Части тела и органы теперь на понятных рисунках\nУбраны неудачные фото",
+ "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.9.3.apk",
+ "size": 45082249,
+ "sha256": "3b168c54ff40fc80c79278c9ba31a5e9b6e4042f9de4fff9c77b9bc71afc0d7b"
 }
