@@ -1,1 +1,2 @@
 https://raw.githubusercontent.com/lisan-arabic/kalyam/main/version.json
+https://lisan-arabic.github.io/kalyam/version.json

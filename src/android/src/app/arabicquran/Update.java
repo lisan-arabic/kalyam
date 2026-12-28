@@ -33,8 +33,9 @@ public class Update extends BroadcastReceiver {
 
     static void go(String s) { state = s; Seen x = seen; if (x != null) x.changed(); }
 
-    static String address(Context c) {
-        try { return new String(read(c.getAssets().open("update.txt"), 1000), "UTF-8").trim(); } catch (IOException e) { return ""; }
+    /** Адреса файла версии по порядку: если первый сервер недоступен, спрашиваем следующий. */
+    static String[] address(Context c) {
+        try { return new String(read(c.getAssets().open("update.txt"), 1000), "UTF-8").trim().split("\\s+"); } catch (IOException e) { return new String[0]; }
     }
 
     static byte[] read(InputStream in, int max) throws IOException {
@@ -69,9 +70,14 @@ public class Update extends BroadcastReceiver {
         } }.start();
     }
 
-    static void find(Context c, String address) throws Exception {
-        JSONObject j = new JSONObject(new String(read(open(address).getInputStream(), 100000), "UTF-8"));
-        latest = j.getInt("code") > me(c).versionCode ? j : null;
+    static void find(Context c, String... address) throws Exception {
+        Exception bad = new IOException("нет адреса");
+        for (String a : address) try {
+            JSONObject j = new JSONObject(new String(read(open(a).getInputStream(), 100000), "UTF-8"));
+            latest = j.getInt("code") > me(c).versionCode ? j : null;
+            return;
+        } catch (Exception e) { bad = e; }
+        throw bad;
     }
 
     static boolean mayInstall(Context c) { return Build.VERSION.SDK_INT < 26 || c.getPackageManager().canRequestPackageInstalls(); }
@@ -94,13 +100,25 @@ public class Update extends BroadcastReceiver {
         } }.start();
     }
 
-    /** Качает во временный файл и сверяет отпечаток. */
+    /** Сначала адрес из файла версии, при обрыве тот же файл рядом с запасными адресами. */
     static File download(Context c, JSONObject j) throws Exception {
+        String u = j.getString("url"), n = u.substring(u.lastIndexOf('/') + 1);
+        Exception bad;
+        try { return load(c, j, u); } catch (Exception e) { bad = e; }
+        for (String a : address(c)) {
+            String s = a.substring(0, a.lastIndexOf('/') + 1) + n;
+            if (!s.equals(u)) try { return load(c, j, s); } catch (Exception e) { bad = e; }
+        }
+        throw bad;
+    }
+
+    /** Качает во временный файл и сверяет отпечаток. */
+    private static File load(Context c, JSONObject j, String url) throws Exception {
         File f = new File(c.getCacheDir(), "update.apk");
         MessageDigest d = MessageDigest.getInstance("SHA-256");
         long size = j.getLong("size"), got = 0;
         if (size <= 0 || size > MAX) throw new SecurityException("размер");
-        InputStream in = open(j.getString("url")).getInputStream();
+        InputStream in = open(url).getInputStream();
         OutputStream o = new FileOutputStream(f);
         try {
             byte[] b = new byte[65536];

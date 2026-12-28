@@ -163,3 +163,5 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 
 .cl button:has(img){padding:0 12px 0 0;overflow:hidden}.cl button:has(img:last-child){padding:0}.gm .cl img{width:54px;height:40px;margin:0;border-radius:0}.cl.many button{min-height:34px;font-size:14px;padding-block:3px}.cl.many button:has(img){padding-block:0}.gm .cl.many img{height:36px;width:50px}.cl.many small{display:none}
 .cl.many button:has(img){padding:0;gap:0}.cl.many button.f:has(em){padding:3px 12px;gap:7px}@media(max-height:690px){.cardw>img{height:200px;aspect-ratio:auto}}
+
+.upl{display:block;margin:28px auto 0;background:none;border:0;color:var(--mut);font-size:14px;font-weight:500;min-height:44px;padding:8px 14px}

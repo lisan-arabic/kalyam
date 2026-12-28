@@ -15,6 +15,7 @@ s=s.replace('content="width=device-width,initial-scale=1"','content="width=devic
 <link rel="stylesheet" href="fonts.css">''').replace('<script src="app.js"></script>','<script src="app.js"></script>\n<script src="pwa.js"></script>')
 assert s.count('pwa.js')==1 and s.count('read.js')==1 and 'viewport-fit' in s and 'manifest' in s;open(W+'index.html','w').write(s)
 for x in('pwa.js','read.js','opus.js'):shutil.copy(D+x,W)
+s=open(W+'pwa.js').read();assert s.count('__VER__')==1;open(W+'pwa.js','w').write(s.replace('__VER__',json.load(open(D+'../../version.json'))['name']))
 open(W+'.nojekyll','w').close();open(W+'style.css','a').write(open(D+'pwa.css').read())
 F={}
 for r,_,fs in os.walk(W):

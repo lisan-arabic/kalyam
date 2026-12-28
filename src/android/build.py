@@ -45,6 +45,6 @@ sp.run(['aapt','add',T+'u.apk','classes.dex'],check=True,cwd=T+'dex',stdout=sp.D
 run('zipalign','-p','-f','4','u.apk','a.apk')
 run('apksigner','sign','--ks',key+'/key.jks','--ks-key-alias','arabic','--ks-pass','file:'+key+'/key.pass','--min-sdk-version','24','--out',f'ArabicQuran-{name}.apk','a.apk')
 assert 'Калям' in sp.run(['aapt','dump','badging',f'ArabicQuran-{name}.apk'],cwd=T,capture_output=True,text=True).stdout
-u=open(K+'update.txt').read().strip().rsplit('/',1)[0]+f'/Kalyam-{name}.apk';f=T+f'ArabicQuran-{name}.apk'
+u=open(K+'update.txt').read().split()[0].rsplit('/',1)[0]+f'/Kalyam-{name}.apk';f=T+f'ArabicQuran-{name}.apk'
 json.dump({'code':int(code),'name':name,'notes':open(K+'notes.txt').read().strip(),'url':u,'size':os.path.getsize(f),'sha256':sha(f)},open(T+'version.json','w'),ensure_ascii=False,indent=1)
 print('готово',T+f'ArabicQuran-{name}.apk')
