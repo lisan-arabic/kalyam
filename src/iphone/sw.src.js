@@ -8,7 +8,8 @@ const CORE=Object.keys(F).filter(p=>/^(index\.html|manifest\.webmanifest)$|\.(js
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);for(let i=0;i<CORE.length;i+=4)await Promise.all(CORE.slice(i,i+4).map(async p=>{if(!await c.match(key(p)))await take(p,c)}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C),ok=new Set(Object.keys(F).map(key));for(const r of await c.keys())if(!ok.has(r.url))await c.delete(r);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(B))return;
- let p=decodeURIComponent(u.pathname.slice(new URL(B).pathname.length));if(e.request.mode==='navigate')p='index.html';if(!Object.hasOwn(F,p))return;
+ let p=decodeURIComponent(u.pathname.slice(new URL(B).pathname.length));if(e.request.mode==='navigate'){if(p&&p!=='index.html')return;p='index.html'} // соседние сайты в подпапках не наши
+ if(!Object.hasOwn(F,p))return;
  e.respondWith((async()=>{const c=await caches.open(C),k=await c.match(key(p));if(k)return k;try{await take(p,c);return await c.match(key(p))}catch{return fetch(e.request)}})())});
 self.addEventListener('message',e=>{if(e.data!=='all')return;const port=e.ports[0];e.waitUntil((async()=>{const c=await caches.open(C),have=new Set((await c.keys()).map(r=>r.url)),L=Object.keys(F).filter(p=>!have.has(key(p)));let n=0,bad=0;
  for(let i=0;i<L.length;i+=4){await Promise.all(L.slice(i,i+4).map(p=>take(p,c).then(()=>n++,()=>bad++)));port.postMessage({n,need:L.length});if(bad>8)break}
