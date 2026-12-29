@@ -166,6 +166,21 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 
 .upl{display:block;margin:28px auto 0;background:none;border:0;color:var(--mut);font-size:14px;font-weight:500;min-height:44px;padding:8px 14px}
 
+/* урок с учителем */
+.home .alt{display:block;width:100%;max-width:420px;margin-top:10px;background:#04181c99;color:#fff;min-height:52px;border-radius:16px}
+.lsu{margin-top:14px}.lsu+h2{margin-top:2px}.lst{margin:14px 0 20px;max-width:620px}.lst button{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:66px}
+.lst i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--soft)}.lst .x i{background:var(--saf);color:var(--on)}.lst .y i{background:var(--known);color:var(--bg)}.lst b,.lst small{display:block}.lst small{font-weight:400}.lst b{font-size:17px}
+.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lb{font-weight:500;margin:12px 0 0}#lfx,#lfq,#lsn{font-size:22px;line-height:1.7}
+.ltx{direction:rtl;max-width:620px;margin:14px 0}.ltx p.ar{font-size:26px;line-height:2;margin:0 0 6px;max-width:none}.ltx p.mut{direction:ltr;margin:-4px 0 12px}
+.tw{display:inline;font:inherit;background:none;padding:2px 1px;margin:0;min-height:0;border-radius:6px;color:inherit;line-height:1.5}.tw[aria-pressed=true]{background:var(--saf);color:var(--on)}.tw.n{color:var(--learn);font-weight:700}
+.chips button.y .ar{color:var(--known)}.chips button[aria-pressed=true] small{color:inherit}
+.lwr{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}.lwr .ar{font-size:25px}.lwr .quiet{display:block;min-height:32px;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}.lwr>button,.dw>button,.sl>button,.hw>button:last-child{padding:0}
+.ears{display:flex;flex-wrap:wrap;gap:8px}.ears button{min-width:52px;min-height:52px}
+.snt{border-bottom:1px solid var(--line);max-width:620px}.snt .sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:none;border-radius:0;padding:8px 0;font-weight:500}.sh .ar{font-size:25px}.sh b.y{color:var(--known)}.snt.o{padding-bottom:12px}.snt .ex{font-size:21px;color:var(--mut);margin:0 0 8px}.snt mark{background:var(--mark);color:inherit}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:6px}.sl .ar{font-size:22px;background:var(--soft);border-radius:10px;padding:4px 12px}.pp span{flex:1}.pp button{min-width:48px;font-size:20px;padding:0}
+.hw{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;max-width:620px}.hw button[aria-pressed]{border:2px solid var(--mut);padding:0;background:none}.hw button[aria-pressed=true]{background:var(--known);border-color:var(--known);color:var(--bg)}
+.opts.one button.ar{font-size:22px;text-align:right;line-height:1.7}
+
 @supports not (color:light-dark(red,blue)){:root{--bg:#fff;--soft:#eef4f4;--ink:#0d2226;--mut:#51676b;--line:#d3e0e0;--saf:#0b626a;--learn:#1557c9;--weak:#c0341d;--known:#0f7a3a;--mark:#d3efed;--sea:#cfe6e8;--land:#f1e6cf;--way:#a8471f;}@media(prefers-color-scheme:dark){:root{--bg:#0b1a1d;--soft:#15292d;--ink:#eaf4f3;--mut:#9db5b6;--line:#29444a;--saf:#13767f;--learn:#86b4ff;--weak:#ff9a7d;--known:#62d18c;--mark:#17494e;--sea:#0a2a30;--land:#2b3a36;--way:#ffb27a;}}}
 
 /* версия для экрана «Домой» */

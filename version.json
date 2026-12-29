@@ -1,8 +1,8 @@
 {
- "code": 13,
- "name": "1.9.3",
- "notes": "Части тела и органы теперь на понятных рисунках\nУбраны неудачные фото",
- "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.9.3.apk",
- "size": 45082249,
- "sha256": "3b168c54ff40fc80c79278c9ba31a5e9b6e4042f9de4fff9c77b9bc71afc0d7b"
+ "code": 14,
+ "name": "1.10",
+ "notes": "Урок с учителем: вопросы, слушание, упражнения, чтение, новые слова, предложения\nДиалог с переводом в каждой теме трёх книг",
+ "url": "https://raw.githubusercontent.com/lisan-arabic/kalyam/main/Kalyam-1.10.apk",
+ "size": 45123280,
+ "sha256": "7e7641b017eea172f3b2200f937a7b92a8346702be54c841954a6e99efbb13b9"
 }
