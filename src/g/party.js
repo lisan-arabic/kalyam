@@ -43,7 +43,7 @@ function setupHtml(){const G=P.G,o=P.o,n=G.nomat?0:words(P.o).length,min=G.nomat
 const words=o=>P.G.fit(c.words(o.u,o.w),o);
 
 /* ---------- лобби ---------- */
-function make(){const o={...P.o},W=words(o);keep();P.G.prep?.(o);o.ws=c.shuf(W.map(w=>c.ix(w))).slice(0,60);
+function make(){const o={...P.o},W=words(o);keep();P.G.prep?.(o);o.ws=c.mix(W,60).map(w=>c.ix(w));
   const g={id:c.net.nid(),m:P.G.m,u:o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v,o};
   P.host=c.net.id();enter(g,1)}
 function enter(g,own,calm){clearInterval(tick);clearInterval(cdT);cd=0;P.G?.stop?.();const k=byM(g.m);Object.assign(P,{k,G:GAMES[k],g:own?g:{...g},o:{...GAMES[k].def,...g.o},ph:'lobby',solo:0,mine:own?1:0,y:{id:g.id,rd:own?1:0}});if(calm)return;put(true);paint();tick=setInterval(beat,1000)}
@@ -62,7 +62,7 @@ function lobby(){const e=$('.ppl');if(!e||P.ph!=='lobby')return;const s=lobbyHtm
 function launch(){const L=all().filter(p=>p.on&&(p.y.rd||p.id===P.host)&&!(P.o.t&&p.id===P.host)).map(p=>p.id);P.g={...P.g,st:L};P.mine=1;P.host=c.net.id();count()}
 function count(){P.nm=Object.fromEntries(all().map(p=>[p.id,p.n]));P.ph='count';cd=3;P.y={id:P.g.id,rd:1};put(true);paint();c.buzz(15);clearInterval(cdT);cdT=setInterval(()=>{if(!alive())return clearInterval(cdT);if(--cd>0){c.buzz(15);return paint()}clearInterval(cdT);begin()},1000)}
 function begin(){P.ph='play';P.t0=Date.now();P.G.start(P);mark();paint()}
-function solo(){keep();const o={...P.o},W=words(o);P.G.prep?.(o);o.ws=c.shuf(W.map(w=>c.ix(w))).slice(0,60);Object.assign(P,{solo:1,host:null,mine:0,g:{id:'solo'+Date.now().toString(36),m:P.G.m,u:o.u[0],s:Math.random()*2**31|0,o,st:[c.net.id()]},o,y:{}});count()}
+function solo(){keep();const o={...P.o},W=words(o);P.G.prep?.(o);o.ws=c.mix(W,60).map(w=>c.ix(w));Object.assign(P,{solo:1,host:null,mine:0,g:{id:'solo'+Date.now().toString(36),m:P.G.m,u:o.u[0],s:Math.random()*2**31|0,o,st:[c.net.id()]},o,y:{}});count()}
 // запоминаем ход, чтобы после закрытия приложения вернуться в ту же игру
 const mark=()=>{if(P.solo||!P.g?.st)return;c.mem().run={id:P.g.id,g:P.g,h:P.host,m:P.mine,y:P.y,e:P.ph==='end'?1:0,t:Date.now()};c.save()};
 // игра, из которой выбросило не больше десяти минут назад
@@ -95,8 +95,8 @@ function click(e){const b=e.target.closest('button');if(!b){if(e.target.classLis
   if(X)X();else P.G.act?.(f,b.dataset,b)}
 function set(k,v){const o=P.o;if(k==='solo')P.solo=+v;else if(k==='bk')P.bk=v;else if(k==='u')o.u=o.u.includes(v)?o.u.filter(x=>x!==v):[...o.u,v];else o[k]=/^\d+$/.test(v)?+v:v;const y=R.scrollTop;paint();R.scrollTop=y}
 function quit(){const w=P.ph;clearInterval(tick);clearInterval(cdT);if(w==='play'){P.G.quit?.();mark()}else if(!P.solo&&w==='end')delete c.mem().run;P.G?.stop?.();const live=P.g&&!P.solo;if(live&&w!=='play')P.y=null;P.ph='';P.sub='';if(live){if(w==='lobby')P.g=null;put(true)}else P.g=null;delete document.body.dataset.pt;c.quit()}
-function end(){P.ph='end';mark();paint();if(R)R.scrollTop=0}
-function again(){if(P.solo){P.o={...P.G.def,...c.mem().o?.[P.k]};return solo()}P.o={...P.g.o};delete P.o.ws;delete P.o.kx;P.G.prep?.(P.o);const W=words(P.o);P.o.ws=W.length?c.shuf(W.map(w=>c.ix(w))).slice(0,60):P.g.o.ws;P.host=c.net.id();enter({id:c.net.nid(),m:P.G.m,u:P.o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v,o:P.o},1)}
+function end(){P.ph='end';if(P.solo||P.g.st?.includes(c.net.id()))c.did();mark();paint();if(R)R.scrollTop=0}
+function again(){if(P.solo){P.o={...P.G.def,...c.mem().o?.[P.k]};return solo()}P.o={...P.g.o};delete P.o.ws;delete P.o.kx;P.G.prep?.(P.o);const W=words(P.o);P.o.ws=W.length?c.mix(W,60).map(w=>c.ix(w)):P.g.o.ws;P.host=c.net.id();enter({id:c.net.nid(),m:P.G.m,u:P.o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v,o:P.o},1)}
 
 /* ---------- своя арабская клавиатура: на телефоне её часто нет ---------- */
 const KB=['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرىةوزظذ','أإآ'],HR='\u064e\u064f\u0650\u0652\u0651\u064b\u064c\u064d';
