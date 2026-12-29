@@ -1,5 +1,5 @@
 // установка на экран «Домой» и работа без интернета
-window.KUP={cur:'1.10',async check(){const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.update();return!!(r.installing||r.waiting)}};
+window.KUP={cur:'1.11',async check(){const r=await navigator.serviceWorker.getRegistration();if(!r)throw 0;await r.update();return!!(r.installing||r.waiting)}};
 (()=>{
  const own=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
