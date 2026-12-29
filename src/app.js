@@ -54,7 +54,7 @@ function merge(o){
   for(const[k,v]of Object.entries(o.w||{}))if(!S.w[k]||(v.t||0)>(S.w[k].t||0))S.w[k]=v;
   for(const m of o.my||[])if(!S.my.some(x=>x.a===m.a))S.my.push(m);
   for(const d of o.dl||[])if(!(S.dl||[]).some(x=>x.i===d.i))S.dl=[...(S.dl||[]),d];
-  for(const l of o.ls||[]){const i=(S.ls||[]).findIndex(x=>x.i===l.i);if((S.lx||[]).includes(l.i))continue;if(i<0)S.ls=[...(S.ls||[]),l].sort((a,b)=>a.i-b.i);else if((l.t||0)>(S.ls[i].t||0))S.ls[i]=l}S.td={...o.td,...S.td};S.srt={...o.srt,...S.srt};S.g=S.g||o.g;calm();for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.pid=S.pid||o.pid;S.rm=S.rm||o.rm;S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
+  for(const l of o.ls||[]){const i=(S.ls||[]).findIndex(x=>x.i===l.i);if((S.lx||[]).includes(l.i))continue;if(i<0)S.ls=[...(S.ls||[]),l].sort((a,b)=>a.i-b.i);else if((l.t||0)>(S.ls[i].t||0))S.ls[i]=l}S.td={...o.td,...S.td};S.srt={...o.srt,...S.srt};S.g=S.g||o.g;calm();for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.pid=S.pid||o.pid;S.rm=S.rm||o.rm;if(o.pg){const g=S.pg||={};for(const k of['rec','win'])for(const[x,v]of Object.entries(o.pg[k]||{}))if(+v>(g[k]?.[x]||0))(g[k]||={})[x]=+v;g.art||=o.pg.art}S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
   if(o.wk===week())S.wxp=S.wk===o.wk?Math.max(S.wxp,o.wxp||0):o.wxp,S.wk=o.wk;
   if((o.t||0)>S.t||!S.nick){S.nick=o.nick||S.nick;if((o.t||0)>S.t)S.unit=o.unit||S.unit}
 }
@@ -423,15 +423,15 @@ const DU='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newCode=n=>[...crypto.getRandomValues
 const GV=17,LIM=12,MODES={f:['Кто быстрее','Все видят один вопрос сразу'],r:['Гонка','Одни и те же 10 вопросов, каждый в своём темпе'],l:['Учим вместе','Новые слова и общая цель на всех']};
 const GM={cur:null,a:null,mine:null,seen:new Set(),end:0,cd:0,inv:null,done:new Set(),try:0};
 const WEB=!!window.claude?.use&&!window.Phone;let RO=null,rmWeb=null,rmOut_=null,rmT=0,rmTr=0;
-const rmMine=()=>({n:S.nick||'Гость',v:GV,hb:run?.room||V.tab==='class'?(WEB?15:6):25,cr:S.rm.cr?1:0,sn:S.rm.sn||0,p:S.rm.p||0,w:S.rm.w||0,gm:S.rm.gm||0,k:count(3),g:GM.mine,a:GM.a});
+const rmMine=()=>({n:S.nick||'Гость',v:GV,hb:run?.room||run?.pt||V.tab==='class'?(WEB?15:6):25,cr:S.rm.cr?1:0,sn:S.rm.sn||0,p:S.rm.p||0,w:S.rm.w||0,gm:S.rm.gm||0,k:count(3),g:Party.g()||GM.mine,a:GM.a,y:Party.y()});
 const rmPut=now=>{if(S.rm)RO?.put(now)};
 // в версии по ссылке посредник — общая таблица claude.ai: каждый пишет только свою строку
-const viaDb=async(code,pid,onPeer,onState)=>{let first=true;const q=new Map();rmWeb=()=>{for(const p of players){if(p.id===uid)continue;const id=String(p.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(-12);const x=p.r?.c===code?p.r.s:null;if(x){if(q.get(id)!==x.q){q.set(id,x.q);onPeer(id,x,first)}}else if(q.delete(id))onPeer(id,null,false)}first=false};
+const viaDb=async(code,pid,onPeer,onState,onInk)=>{let first=true,K=[];const q=new Map();rmWeb=()=>{for(const p of players){if(p.id===uid)continue;const id=String(p.id).toLowerCase().replace(/[^a-z0-9]/g,'').slice(-12);const x=p.r?.c===code?p.r.s:null;if(x){if(q.get(id)!==x.q){q.set(id,x.q);onPeer(id,x,first)}const K=p.r.k;if(K&&onInk&&Array.isArray(K))for(const o of K)onInk(id,o)}else if(q.delete(id))onPeer(id,null,false)}first=false};
   onState(1);if(players.length)rmWeb();let busy=0,again=0;const push1=async()=>{if(busy){again=1;return}busy=1;try{await db.doc('players/'+uid).set(JSON.parse(JSON.stringify({nick:S.nick||'Гость',wk:week(),wxp:S.wk===week()?S.wxp:0,xp:S.xp,known:count(3),streak:streak(),duels:Object.fromEntries(Object.entries(S.duels).slice(-20)),...(rmOut_?{r:rmOut_}:{})})));onState(1)}catch{onState(0)}busy=0;if(again){again=0;push1()}};
-  return{put(s){rmOut_={c:code,s};push1()},gone(){rmOut_=null;push1()},close(){rmWeb=null}}};
+  return{ink(o){K=K.filter(x=>x.id===o.id&&x.r===o.r&&x.n!==o.n);K.push(o);if(rmOut_){rmOut_.k=K;push1()}},put(s){rmOut_={c:code,s,...(K.length&&s.y?{k:K}:{})};push1()},gone(){rmOut_=null;push1()},close(){rmWeb=null}}};
 async function rmConnect(){if(!S.rm||!window.Room||WEB&&!(db&&uid))return;S.pid||=newCode(10).toLowerCase();
-  RO||=new Room(rmGot,()=>{if(V.tab==='class'&&!run)rmPaint()});if(WEB)RO.slow=600;GM.try=Date.now();
-  try{await RO.join(S.rm.c,S.pid,rmMine,WEB?viaDb:null)}catch{toast('Связь с друзьями не включилась.')}
+  RO||=new Room(rmGot,()=>{if(V.tab==='class'&&!run)rmPaint()},Party.inked);if(WEB)RO.slow=600;GM.try=Date.now();
+  ptBack();try{await RO.join(S.rm.c,S.pid,rmMine,WEB?viaDb:null)}catch{toast('Связь с друзьями не включилась.')}
   if(!WEB&&!await new Promise(z=>setTimeout(()=>z(RO?.net),9000))&&S.rm&&V.tab==='class'&&!run)rmPaint()}
 document.addEventListener('visibilitychange',()=>document.hidden?RO?.pause():RO?.resume());
 const rmFoes=()=>RO&&GM.cur?[...RO.peers].filter(([,p])=>p.a?.id===GM.cur.id).map(([id,p])=>({id,...p,on:RO.online(p)})):[];
@@ -439,8 +439,13 @@ function rmGot(id,p,live){if(!S.rm)return;const c=S.rm.peers||={};
   if(!p){delete c[id];rmPaint();return save()}
   if(p.cr&&p.sn>(S.rm.sn||0)){Object.assign(S.rm,{sn:p.sn,p:0,w:0,gm:0});for(const k in c)c[k].p=c[k].w=0;save();toast('Новый счёт: все начинают с нуля.');rmPut()}
   const o=c[id],n={n:p.n,p:p.p,w:p.w,k:p.k,sn:p.sn};if(!o||o.p!==n.p||o.n!==n.n||o.w!==n.w||o.sn!==n.sn){if(!o&&live&&!run)toast(p.n+' в группе');c[id]=n;const l=Object.keys(c);if(l.length>40)delete c[l[0]];clearTimeout(rmT);rmT=setTimeout(save,1500)}
+  if(p.g?.o){const nw=!GM.seen.has(p.g.id);GM.seen.add(p.g.id);if(live&&nw&&!run?.room&&!p.g.st)ptCalled(p.g,p.n,id);Party.peer(id,p);if(run?.pt)return}else if(run?.pt){Party.peer(id,p);return rmSettle()}
   if(p.g&&!GM.seen.has(p.g.id)){GM.seen.add(p.g.id);if(live)rmCalled(p.g,p.n)}
   rmSettle();if(run?.room){rmLive();rmTick()}else rmPaint()}
+const ptBack=()=>{const r=S.rm&&!run&&Party.lost();if(r)ptAsk(r.g,r.h,'Игра ещё идёт','Вернуться')};
+function ptCalled(g,who,id){if(g.v!==PV)return toast('У вас разные версии приложения. Обновите его оба.');if(run?.pt){if(Party.called(g,id)!=='ask')return}else if(!run&&V.tab==='games'&&sheet.hidden){run={pt:1};Party.join(g,id);return render()}
+  ptAsk(g,id,`${who} зовёт`,'Играть')}
+function ptAsk(g,id,t,b){GM.pinv=[g,id];$('#inv')?.remove();const e=document.createElement('div');e.id='inv';e.setAttribute('role','alert');e.innerHTML=`<b>${h(t)}: ${Object.values(Party.games).find(x=>x.m===g.m)?.t||'игра'}</b><div class="row"><button class="go" data-a="ptinv">${b}</button><button data-a="rmno">Не сейчас</button></div>`;document.body.append(e);snd('flip');setTimeout(()=>e.remove(),40000)}
 function rmCalled(g,who){if(g.v!==GV)return toast('У вас разные версии приложения. Обновите его оба.');if(!unit(g.u))return;
   if(GM.cd&&GM.cur){if(g.id<GM.cur.id)rmPlay(g);return}
   if(!run&&V.tab==='class'&&sheet.hidden)return rmPlay(g);if(run?.room)return;
@@ -633,7 +638,8 @@ forms(){
   <h2>Глагол по временам</h2><label for="verb">Глагол</label><select id="verb">${vs.map(w=>`<option value="${h(w.a)}" ${w===v?'selected':''}>${h(w.r)} · ${h(w.a)}</option>`).join('')}</select><div class="row">${TENSE.map((n,i)=>`<button data-a="t" data-t="${i}" aria-pressed="${i===t}">${n}</button>`).join('')}</div>
   ${f.length?`<table>${f.map((x,i)=>`<tr><td>${PRON[p[i]]}</td><td class="ar" lang="ar">${h(x)}</td></tr>`).join('')}</table>`:'<p>Повеление от этого глагола здесь не тренируем.</p>'}<div class="row"><button class="go" data-a="vq">Тренировать этот глагол</button></div>`},
 games(){const g=S.g||{},dn=g.day?.c==='D'+Vyaz.code()&&g.day.f.length>=g.day.L?.P.length,b=(k,t,d,ph)=>`<button data-a="g" data-g="${k}"><img src="${PIC[ph]?.f||gctx.photo(3)}" alt=""><b>${t}</b><span>${d}</span></button>`;
-  return`<h2>Игры</h2><div class="big2 one">${b('vyaz','Вязь',`Соединяй буквы в слова. Уровень ${(g.lv||0)+1}`,'@1-14')}${b('sloi','Слои',`Разбери завал. Уровень ${(g.sl||0)+1}`,'@2-13')}${b('day','Кроссворд дня',dn?'Собран. Новый завтра':`Один на всех: кто быстрее${g.ds>1?`. Дней подряд: ${g.ds}`:''}`,'@3-1')}</div>`},
+  const pg=S.pg||{},big=(k,ph,rc,d)=>{const G=Party.games[k];return`<article class="pc"><img src="${PIC[ph]?.f||gctx.photo(3)}" alt=""><div><h3>${G.t}</h3><p lang="ar">${G.ar}</p><p>${d}</p><small>${pg.rec?.[k]?`${rc}: ${pg.rec[k]}. `:''}${pg.win?.[k]?`Побед: ${pg.win[k]}`:''}</small><div class="row"><button class="go" data-a="pt" data-k="${k}">Играть</button><button data-a="ptrul" data-k="${k}">Правила</button></div></div></article>`};
+  return`<h2>Игры</h2>${big('last','تَاج','Рекорд',`Отвечай верно и не вылети. Одному или вместе, до ${Party.games.last.max} человек`)}${big('draw','@draw','Лучший счёт','Один рисует, остальные угадывают по-арабски. Одному или вместе, до 12 человек')}<div class="big2 one">${b('vyaz','Вязь',`Соединяй буквы в слова. Уровень ${(g.lv||0)+1}`,'@1-14')}${b('sloi','Слои',`Разбери завал. Уровень ${(g.sl||0)+1}`,'@2-13')}${b('day','Кроссворд дня',dn?'Собран. Новый завтра':`Один на всех: кто быстрее${g.ds>1?`. Дней подряд: ${g.ds}`:''}`,'@3-1')}</div>`},
 class(){
   const wk=week(),ps=players.map(p=>({...p,wxp:p.wk===wk?Number(p.wxp)||0:0})).sort((a,b)=>b.wxp-a.wxp),sum=ps.reduce((n,p)=>n+p.wxp,0),goal=Math.max(1000,ps.length*700);
   if(GM.cd)return rmCount();if(GM.end)return rmEnd();return`${rmHtml()}
@@ -643,7 +649,7 @@ class(){
 };
 function head(){document.body.classList.toggle('on',!!run);document.body.dataset.tab=V.tab;if(V.tab==='lesson'&&(V.u||V.all||V.lv))document.body.dataset.sub=V.u||V.lv?'u':'a';else delete document.body.dataset.sub;
   $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" ${V.tab===t[0]||V.tab==='forms'&&t[0]==='lesson'?'aria-current="page"':''}>${t[1]}</button>`).join('')}
-function render(){if(!Q.length)return;head();app.innerHTML=run?.story?storyHtml():run?.sort?sortHtml():run?.gm?'<section class="gm" id="gm"></section>':run?question():VIEW[V.tab]();window.Obj3D?.mount(app.querySelector('.obj'));if(run?.gm){const[G,d]=GA[run.gm]();G.open($('#gm'),gctx,d)}
+function render(){if(!Q.length)return;head();app.innerHTML=run?.story?storyHtml():run?.sort?sortHtml():run?.gm||run?.pt?'<section class="gm" id="gm"></section>':run?question():VIEW[V.tab]();window.Obj3D?.mount(app.querySelector('.obj'));if(run?.pt)Party.open($('#gm'),pctx);if(run?.gm){const[G,d]=GA[run.gm]();G.open($('#gm'),gctx,d)}
   for(const id in draft){const e=document.getElementById(id);if(e&&!e.value)e.value=draft[id]}}
 function go(tab){tab=OLD[tab]||tab;V.tab=VIEW[tab]?tab:'lesson';run=null;clearInterval(timer);sheet.hidden=true;render();scrollTo(0,0)}
 
@@ -669,6 +675,26 @@ const gctx={g:()=>S.g||={},save,xp,say,same,word:a=>byA(a),st:a=>sOf({a}),short:
   ayah:ws=>{let best=null;for(const w of ws)for(const l of w.l||[])for(const i of(AT.get(l)||[]).slice(0,60)){const a=A[i],n=a.l.length;if(n<3||n>13)continue;const v=ws.filter(x=>x.l?.some(y=>a.l.includes(y))).length*5+cov(a.l)*4-n*.15+Math.random();if(!best||v>best[0])best=[v,a]}
     if(!best)return'';const a=best[1],tg=new Set(ws.flatMap(w=>w.l||[]).filter(l=>a.l.includes(l)));return`<div class="ga"><div class="q${qf(a)}" lang="ar">${ayahHtml(a,tg)}</div><p>${h(a.r)} <small>(перевод Э. Кулиева)</small></p><div class="ayr">${audBtn(a)}<small>${h(cite(a))}</small></div></div>`},
   share:(t,b)=>{t+='\n'+(WEB?APP:window.SITE||'https://github.com/lisan-arabic/kalyam');if(window.Phone?.share)Phone.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,b)}};
+/* ---------- большие игры: одному и с друзьями ---------- */
+const PV=1,ptW=w=>w.a.trim().split(/\s+/).length<3&&!/[؟?]/.test(w.a)&&!SHY.test(nf(w.a)),ptS=w=>HOLY.test(nf(w.a).replace(/ة/g,'ه'))||/لله|الله/.test(bare(w.a));
+let PT=null,DOO={};const ptAll=()=>{if(!PT||PT.U!==UNITS){const U=UNITS.filter(u=>'123'.includes(u.b)),L=U.flatMap(u=>[...u.w,...(u.x||[])]);PT={U:UNITS,us:U,L,ix:new Map(L.map((w,i)=>[w,i])),by:new Map(),nf:new Map(),ful:new Set(L.map(w=>w.a.normalize('NFC')))};for(const w of L){const b=bare(w.a).trim(),k=nf(w.a);if(!PT.by.has(b))PT.by.set(b,w);if(!PT.nf.has(k))PT.nf.set(k,w)}}return PT};
+const ptU=u=>[...unit(u).w,...(unit(u).x||[])],ptLn=us=>us.filter(u=>!FAITH.has(u)).flatMap(u=>TALK[u]?.d||[]).filter(x=>!holy(x[0])).map(([a,r])=>({a,r}));
+const PF={all:()=>1,know:w=>sOf(w)===3,weak:w=>sOf(w)===1||sOf(w)===2,err:w=>(S.w[w.a]?.e||0)>0};
+const pctx={mem:()=>S.pg||={},save,bare,same,shuf,pickO,rnd,say,short:shortR,like:(a,b)=>{a=bare(a);b=bare(b);return lev(a,b)/Math.max(a.length,b.length)},clr,picOk,buzz:gctx.buzz,toast,quit:()=>go('games'),known:()=>count(3),voice:hasSound,
+  unit,uname:u=>uName(unit(u)),units:b=>UNITS.filter(u=>u.b===b),cur:()=>curL()?.u||rmUnit(),seen:()=>{const L=ptAll().us.filter(u=>u.w.filter(w=>sOf(w)).length>=u.w.length*.4).map(u=>u.id);return L.length?L:[rmUnit()]},
+  words:(us,f)=>[...new Set(us.flatMap(ptU))].filter(w=>ptW(w)&&(PF[f]||PF.all)(w)),near:us=>{const b=new Set(us.map(u=>u[0]));return ptAll().us.filter(u=>b.has(u.b)).flatMap(u=>ptU(u.id)).filter(ptW)},
+  ix:w=>ptAll().ix.get(w)??-1,at:i=>ptAll().L[i],find:b=>ptAll().by.get(b),isWord:a=>ptAll().ful.has(a.normalize('NFC')),sac:ptS,doodle:()=>DOO,has:w=>!!sOf(w),add:w=>{if(!sOf(w)){setS(w,1);save()}},ex:(w,us)=>{const k=nf(w.a);for(const l of ptLn([...us,...ptAll().us.map(u=>u.id)])){const x=said(l.a);if(l.r&&x.split(/\s+/).length<9&&x.split(/\s+/).some(t=>{const n=nf(t.replace(/[.،؟!:«»]/g,''));return n===k||n==='ال'+k}))return{a:x,r:l.r.replace(/^[^:]{1,24}:\s*/,'')}}return null},
+  kn:t=>{const m=ptAll().nf,k=nf(t);return m.get(k)||m.get(k.replace(/^ال/,''))},lines:ptLn,ltoks:us=>[...new Set(ptLn(us).flatMap(l=>said(l.a).split(/\s+/).map(x=>x.replace(/[.،؟!:«»]/g,''))))].filter(Boolean),
+  verb:(w,r)=>{if(!VERB[w.a])return null;const q=qForm(r,w);return q.o.length<4?null:{w,qr:shortR(w),h:q.h,good:q.good,o:q.o,ar:1,why:q.good,whr:q.h}},
+  learn:(w,ok)=>{if(ok){if(sOf(w))grade(w,true)}else grade(w,false);save()},
+  // очки за игры не бесконечны: в день не больше 400
+  gx:n=>{const g=pctx.mem();if(g.xd!==day()){g.xd=day();g.xn=0}n=Math.min(n,400-g.xn);if(n>0){g.xn+=n;xp(n);save()}return n},
+  win:k=>{const g=pctx.mem();(g.win||={})[k]=(g.win[k]||0)+1;if(S.rm){S.rm.w=(S.rm.w||0)+1}save()},rec:(k,v)=>{const g=pctx.mem();if(v===undefined)return g.rec?.[k]||0;if(v>(g.rec?.[k]||0)){(g.rec||={})[k]=v;save();return true}return false},
+  drill:ws=>{ws=[...new Set(ws)];go('games');start(ws.flatMap(w=>[qWord(w),qWord(w,1)]),{title:'Работа над ошибками'})},
+  net:{on:()=>!!S.rm&&!!RO,id:()=>S.pid||'me',name:()=>S.nick||'Гость',wins:()=>S.rm?.w||0,code:()=>S.rm?.c||'',v:PV,nid:()=>(Date.now().toString(36)+newCode(6)).toLowerCase(),put:now=>rmPut(now),ink:o=>RO?.ink(o),call:rmCall,
+    peers:()=>RO?[...RO.peers].map(([id,p])=>({id,...p,on:RO.online(p)})):[],form:()=>rmHtml()}};
+Party.init(pctx);
+const ptOpen=k=>{audStop();run={pt:1};render();Party.setup(k)};
 function play(k){if(!GA[k])return;audStop();run={gm:k};render()}
 function work(a){const al=[...new Set(a.l.filter(l=>BYL.has(l)))],nk=al.filter(l=>lemS(l)!==3),ls=(nk.length?nk:al).slice(0,9);
   if(!ls.length)return void(sheet.innerHTML='<div><p>В этом аяте пока нет слов из твоих тем. Нажми на любое слово аята и добавь его.</p><button data-a="close">Закрыть</button></div>',sheet.hidden=false);
@@ -852,7 +878,7 @@ function lsnUp(){if(!V.lv)return false;audStop();V.lm='';if(V.lv==='main'||V.lv=
 /* ---------- нажатия ---------- */
 // после карточки слова цвета на экране обновляются
 function shut(){const y=scrollY,c=!!sheet.querySelector('.mk');sheet.hidden=true;if(c&&!run&&!$('.win'))render(),scrollTo(0,y)}
-const ACT={...LACT,
+const ACT={...LACT,pt:d=>ptOpen(d.k),ptinv:()=>{$('#inv')?.remove();if(GM.pinv){run={pt:1};Party.join(...GM.pinv);render()}},ptrul:d=>{const G=Party.games[d.k];sheet.innerHTML=`<div role="dialog" aria-label="Правила"><h2>${G.t}</h2><ul class="ru">${G.rules.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button data-a="close">Закрыть</button></div></div>`;sheet.hidden=false},
 upopen:upOpen,upweb:upWeb,upchk:()=>{upAuto();upSheet()},upgo:()=>{UP.updStart();upSheet()},upallow:()=>UP.updAllow(),
 aud:d=>{const i=+d.i;if(auI===i){audStop();seqMark()}else{auSeq=false;rcI=i;audPlay(i);seqMark()}},seq:()=>{if(auSeq&&auI>=0){audStop();seqMark()}else seqGo(A.find(a=>a.s===V.s).i)},sndget:()=>SNP.audLoad(),rcs:()=>{if(auI>=0)rcI=auI;else rcI=-1;rcSheet()},rc:d=>{S.rc=d.k;save();const i=auI>=0?auI:rcI;if(!run&&!$('.win'))render();rcSheet();if(AUD&&i>=0)audPlay(i)},
 phon:()=>{const t=$('#rtime').value||'20:00';V.rt=null;remTell();PH.remSet(t);if(!run&&Q.length&&!$('.win'))render();phoneRem()},phoff:()=>{PH.remSet('');V.rt=null;if(!$('.win'))render();phoneRem('Напоминание выключено.')},phtest:()=>{remTell();PH.remTest();$('#rmsg').textContent='Пример отправлен, посмотри в шторке уведомлений.'},phset:()=>PH.remSettings(),
@@ -904,9 +930,9 @@ addEventListener('hashchange',()=>go(location.hash.slice(1)));
 /* ---------- загрузка ---------- */
 async function boot(old){
   try{
-    const names=['quran','lemmas','units','verbs','story','photos','goals','more','book','talk'];let got=0;const fonts=Promise.all(['Hafs','Hafs09'].map(f=>document.fonts.load(`30px ${f}`,'ق'))).catch(()=>{});
+    const names=['quran','lemmas','units','verbs','story','photos','goals','more','book','talk','doodle'];let got=0;const fonts=Promise.all(['Hafs','Hafs09'].map(f=>document.fonts.load(`30px ${f}`,'ق'))).catch(()=>{});
     const load=async n=>{const r=await fetch(`data/${n}.json`);if(!r.ok)throw Error(n);const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);got+=value.length;$('#bar').value=Math.min(99,got/36000);$('#load').textContent=`Загружаю текст Корана… ${(got/1e6).toFixed(1).replace('.',',')} МБ`}return JSON.parse(await new Blob(c).text())};
-    const[q,l,u,v,st,ph,gl,mo,bk,tk]=await Promise.all(names.map(load));await Promise.race([fonts,new Promise(r=>setTimeout(r,6000))]);LEM=l;UNITS=u;BOOK=bk;TALK=tk;STORY=st;GOAL=gl;for(const x of mo.ph)FRAZ.set(x[0],x);for(const[k,x,y]of mo.pr)for(const[a,b]of[[x,y],[y,x]])PAIR.set(a,[...PAIR.get(a)||[],[k,b]]);PIC=Object.fromEntries(ph.map(x=>[x.a,x]));VERB=Object.fromEntries(v.map(x=>[x[0],x.slice(1)]));
+    const[q,l,u,v,st,ph,gl,mo,bk,tk,dd]=await Promise.all(names.map(load));await Promise.race([fonts,new Promise(r=>setTimeout(r,6000))]);LEM=l;UNITS=u;BOOK=bk;TALK=tk;DOO=dd;STORY=st;GOAL=gl;for(const x of mo.ph)FRAZ.set(x[0],x);for(const[k,x,y]of mo.pr)for(const[a,b]of[[x,y],[y,x]])PAIR.set(a,[...PAIR.get(a)||[],[k,b]]);PIC=Object.fromEntries(ph.map(x=>[x.a,x]));VERB=Object.fromEntries(v.map(x=>[x[0],x.slice(1)]));
     for(const s of q){s.f=s[5].flatMap(a=>a[1]);s[5].forEach((a,i)=>A.push({s:s[0],v:i+1,x:a[0],l:a[1],r:a[2],i:A.length}))}
     for(const a of A)for(const l of new Set(a.l))if(l>=0){if(!AT.has(l))AT.set(l,[]);AT.get(l).push(a.i)}
     LEM.forEach((l,i)=>{if(l[1]){if(!KIN.has(l[1]))KIN.set(l[1],[]);KIN.get(l[1]).push(i)}});

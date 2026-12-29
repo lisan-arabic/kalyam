@@ -25,41 +25,46 @@ function link(url,topic,onMsg,onState){
     clearInterval(ping);ping=setInterval(()=>{if(me.readyState!==1)return;if(Date.now()-seen>55000)return me.close();me.send(new Uint8Array([0xC0,0]))},20000)};
   const retry=()=>{clearInterval(ping);if(dead)return;clearTimeout(again);again=setTimeout(open,wait);wait=Math.min(wait*2,30000)};
   open();
-  return{get up(){return up},send(t,data){if(up&&ws.readyState===1)ws.send(pack(0x31,new Uint8Array([...str(t),...data])))},
+  return{get up(){return up},send(t,data,k=0x31){if(up&&ws.readyState===1)ws.send(pack(k,new Uint8Array([...str(t),...data])))},
     close(){dead=true;clearTimeout(again);clearInterval(ping);try{if(ws.readyState===1)ws.send(new Uint8Array([0xE0,0]));ws.close()}catch{}}};
 }
 
-async function mqtt(code,pid,onPeer,onState){
+async function mqtt(code,pid,onPeer,onState,onInk){
   const base=await crypto.subtle.importKey('raw',te.encode('kalyam:'+code),'PBKDF2',false,['deriveBits']);
   const raw=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('kalyam-group-1'),iterations:120000,hash:'SHA-256'},base,512);
   const key=await crypto.subtle.importKey('raw',raw.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),topic='kalyam1/'+hex(raw.slice(32,48));
   let L=[],last=null;
-  const got=async(t,d,old)=>{const id=t.slice(topic.length+1);if(!t.startsWith(topic+'/')||id===pid||!/^[a-z0-9]{6,16}$/.test(id))return;
-    if(!d.length)return onPeer(id,null,old);if(d.length>6000||d.length<30)return;
-    try{onPeer(id,JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:te.encode(id)},key,d.slice(12)))),old)}catch{}};
+  const got=async(t,d,old)=>{const id=t.slice(topic.length+1);const[who,ch]=id.split('.');if(!t.startsWith(topic+'/')||who===pid||!/^[a-z0-9]{6,16}(\.i)?$/.test(id))return;
+    if(!d.length)return ch||onPeer(id,null,old);if(d.length>(ch?16000:9000)||d.length<30)return;
+    let o;try{o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:te.encode(id)},key,d.slice(12))))}catch{return}ch?old||onInk(who,o):onPeer(id,o,old)};
   const state=()=>onState(L.filter(x=>x.up).length);
   const send=(x,d)=>x.send(topic+'/'+pid,d);
   L=(window.__mqtt||HOSTS).map(u=>{let was=false;const x=link(u,topic,got,()=>{if(x&&x.up&&!was&&last)send(x,last);was=!!x?.up;state()});return x});
-  return{async put(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(pid)},key,te.encode(JSON.stringify(o)))),d=new Uint8Array(12+c.length);d.set(iv);d.set(c,12);last=d;for(const x of L)send(x,d)},
+  const seal=async(id,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(id)},key,te.encode(JSON.stringify(o)))),d=new Uint8Array(12+c.length);d.set(iv);d.set(c,12);return d};
+  // ink: кусочки рисунка идут отдельно и на сервере не хранятся
+  return{async ink(o){const d=await seal(pid+'.i',o);for(const x of L)x.send(topic+'/'+pid+'.i',d,0x30)},async put(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(pid)},key,te.encode(JSON.stringify(o)))),d=new Uint8Array(12+c.length);d.set(iv);d.set(c,12);last=d;for(const x of L)send(x,d)},
     gone(){last=null;for(const x of L)send(x,new Uint8Array(0))},close(){for(const x of L)x.close()}};
 }
 
 // чужим данным не верим: только нужные поля, нужного вида и размера
 const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(Number(v)||0))),txt=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,n);
-const game=g=>g&&typeof g==='object'&&/^[a-z0-9]{8,24}$/.test(g.id)&&['r','f','l'].includes(g.m)&&/^[123Q]-\d{1,2}$/.test(g.u)?{id:g.id,m:g.m,u:g.u,s:int(g.s,2**31),v:int(g.v,1e6)}:null;
-const clean=o=>({q:int(o.q,1e15),n:txt(o.n,20).trim()||'Гость',v:int(o.v,1e6),hb:int(o.hb,120)||20,off:o.off?1:0,cr:o.cr?1:0,sn:int(o.sn,1e6),p:int(o.p,1e7),w:int(o.w,1e6),gm:int(o.gm,1e6),k:int(o.k,1e5),g:game(o.g),
+// произвольное состояние новых игр: только простые значения, ограниченной длины и вложенности
+const safe=(v,n=0)=>typeof v==='number'?(isFinite(v)?v:0):typeof v==='string'?txt(v,300):typeof v==='boolean'?+v:Array.isArray(v)?n>3?[]:v.slice(0,80).map(x=>safe(x,n+1)):v&&typeof v==='object'?n>3?{}:Object.fromEntries(Object.entries(v).slice(0,30).filter(([k])=>/^[a-z0-9]{1,16}$/i.test(k)).map(([k,x])=>[k,safe(x,n+1)])):null;
+const PM='kde',game=g=>g&&typeof g==='object'&&/^[a-z0-9]{8,24}$/.test(g.id)&&(['r','f','l'].includes(g.m)||PM.includes(g.m)&&g.m)&&/^[123Q]-\d{1,2}$/.test(g.u)?{id:g.id,m:g.m,u:g.u,s:int(g.s,2**31),v:int(g.v,1e6),...(PM.includes(g.m)?{o:safe(g.o)||{},...(Array.isArray(g.st)?{st:g.st.filter(x=>/^[a-z0-9]{6,16}$/.test(x)).slice(0,60)}:{})}:{})}:null;
+const clean=o=>({q:int(o.q,1e15),n:txt(o.n,20).trim()||'Гость',v:int(o.v,1e6),hb:int(o.hb,120)||20,off:o.off?1:0,cr:o.cr?1:0,sn:int(o.sn,1e6),p:int(o.p,1e7),w:int(o.w,1e6),gm:int(o.gm,1e6),k:int(o.k,1e5),g:game(o.g),y:o.y&&typeof o.y==='object'&&/^[a-z0-9]{8,24}$/.test(o.y.id)?safe(o.y):null,
   a:o.a&&/^[a-z0-9]{8,24}$/.test(o.a.id)?{id:o.a.id,i:int(o.a.i,99),c:int(o.a.c,99),s:int(o.a.s,1e5),m:txt(o.a.m,40).replace(/[^■□]/g,''),f:o.a.f?1:0}:null});
 
 /** Комната: join(код, моё имя-номер, что показывать другим) → on(кто, данные, свежее ли) */
 class Room{
-  constructor(on,onNet){this.on=on;this.onNet=onNet;this.peers=new Map();this.net=0;this.gen=0}
+  constructor(on,onNet,onInk){this.onInk=onInk||(()=>{});this.on=on;this.onNet=onNet;this.peers=new Map();this.net=0;this.gen=0}
   async join(code,pid,mine,via){this.close();const gen=++this.gen;this.code=code;this.pid=pid;this.mine=mine;this.peers=new Map();this.q=0;
     const peer=(id,o,old)=>{if(gen!==this.gen)return;const p=this.peers.get(id);
       if(o===null){if(p&&!old){this.peers.delete(id);this.on(id,null,true)}return}
       if(!o||typeof o!=='object')return;o=clean(o);if(p&&o.q<=p.q)return;o.ts=old||o.off?0:Date.now();this.peers.set(id,o);if(o.ts&&!p?.ts)this.put();this.on(id,o,!old)}; // новенькому сразу отвечаем, что мы здесь
-    const t=await(via||mqtt)(code,pid,peer,n=>{if(gen===this.gen){this.net=n;this.onNet(n)}});if(gen!==this.gen)return t.close();this.t=t;this.put(true)}
+    const t=await(via||mqtt)(code,pid,peer,n=>{if(gen===this.gen){this.net=n;this.onNet(n)}},(id,o)=>{if(gen===this.gen&&o&&typeof o==='object')this.onInk(id,o)});if(gen!==this.gen)return t.close();this.t=t;this.put(true)}
   /** Мелкие изменения собираются в одну отправку. */
   put(now){if(!this.t||this.off)return;clearTimeout(this.w);const go=()=>{this.w=0;clearTimeout(this.h);const o=this.mine();this.q=Math.max(Date.now(),this.q+1);this.t?.put({...o,q:this.q});this.h=setTimeout(()=>this.put(true),(o.hb||20)*1000)};now?go():this.w=setTimeout(go,this.slow||120)}
+  ink(o){this.t?.ink?.(o)}
   online(p){return!!p&&!p.off&&p.ts>0&&Date.now()-p.ts<p.hb*2600}
   pause(){if(!this.t||this.off)return;clearTimeout(this.w);clearTimeout(this.h);this.q=Math.max(Date.now(),this.q+1);this.t.put({...this.mine(),q:this.q,off:1});this.off=1}
   resume(){if(this.off){this.off=0;this.put(true)}}
