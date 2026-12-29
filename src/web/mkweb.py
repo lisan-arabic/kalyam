@@ -15,7 +15,7 @@ for n in range(0,len(F),16):
     S.crop((0,0,2240,460*((len(c)+3)//4))).save(W+f's/{n//16}.jpg',quality=80,optimize=True,progressive=True);L.append(c)
 json.dump(L,open(W+'data/sheets.json','w'),separators=(',',':'))
 s=open(A+'app.js').read()
-for a,b in(("'more','book']","'more','book','sheets']"),("mo,bk]=await","mo,bk,sh]=await"),("PIC=Object.fromEntries(ph.map(x=>[x.a,x]));","PIC=Object.fromEntries(ph.map(x=>[x.a,x]));webPhotos(PIC,sh);")):
+for a,b in(("'more','book','talk']","'more','book','talk','sheets']"),("mo,bk,tk]=await","mo,bk,tk,sh]=await"),("PIC=Object.fromEntries(ph.map(x=>[x.a,x]));","PIC=Object.fromEntries(ph.map(x=>[x.a,x]));webPhotos(PIC,sh);")):
     assert s.count(a)==1,a;s=s.replace(a,b)
 open(W+'app.js','w').write(s)
 s=open(A+'index.html').read();a='<script src="objects.js">';assert s.count(a)==1;open(W+'index.html','w').write(s.replace(a,'<script src="web.js"></script>\n'+a))
