@@ -8,7 +8,7 @@ const H1={pillow:['اِبْحَثْ تَحْتَ الْوِسَادَةِ','Ищ
 const ORD=['','الْأَوَّلِ','الثَّانِي','الثَّالِثِ','الرَّابِعِ','الْخَامِسِ','السَّادِسِ'],OR=['','первую','вторую','третью','четвёртую'];
 const pickN=(r,L,n)=>{L=[...L];return Array.from({length:n},()=>L.splice(Math.floor(r()*L.length),1)[0])};
 window.EscRooms=[];
-window.EscU={DG,DR,pickN};
+window.EscU={DG,DR,pickN,kx:o=>o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)))};
 
 /* ========== 1. Спальня: записки, ключ, страница книги, код сейфа ========== */
 EscRooms.push(X=>{const $=X.$,h=X.h,c=()=>X.c;

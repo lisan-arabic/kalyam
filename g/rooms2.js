@@ -44,7 +44,7 @@ init(){on=[];paid=[]},
 place(W){const O=W.O,v=X.V;W.sign(O.note1,ph(v).n1[0],{w:360,h:498,fs:60});W.sign(O.note2,ph(v).n2[0],{w:560,h:364,fs:56});W.sign(O.sgn,'أَهْلًا وَسَهْلًا',{w:1200,h:336,fs:170,nb:1,bg:'#0f4a42',fg:'#f1ebdc',c:0xd8d8d8});disp(W,X.AN(0));
   for(let i=1;i<6;i++){const k=document.createElement('canvas');k.width=330;k.height=220;const x=k.getContext('2d');x.fillStyle='#f4efe2';x.fillRect(0,0,330,220);x.fillStyle='#17323a';x.textAlign='center';x.direction='rtl';x.font=`700 118px ${fam}`;x.fillText(X.AN(v.w[i-1]),165,104);x.font=`600 62px ${fam}`;x.fillText(GD[v.gd[i-1]][0],165,184);W.canv(O['sl'+i],k,0xcfcabd);O['sk'+i].attach(O['sl'+i])}
   for(let i=1;i<5;i++){W.sign(O['pr'+i],X.AN(v.pr[i-1]),{w:340,h:170,fs:120})}
-  O.keyS.position.copy(W.v([2.52,GY(best(v)),1.772]));O.keyS.rotation.y=Math.PI/2;O.keyS.scale.setScalar(2);
+  O.keyS.position.copy(W.v([2.52,GY(best(v)),1.772]));window.EscU.kx(O.keyS);O.keyS.scale.setScalar(2);
   const q=CX[v.ch];O.purse.position.copy(W.v([q[0],q[1],.035]));O.purse.scale.setScalar(v.ch===3?.95:1.15);O.keyG.position.copy(W.v([1.215,.967,1.012]));O.keyG.rotation.y=Math.PI/2;O.keyG.scale.setScalar(1.7);O.regD.attach(O.keyG);for(const n of['keyS','purse','keyG'])O[n].visible=false},
 apply(W,f,ms,mv){const O=W.O,v=X.V,J=W.J;
   if(f==='bx'){O.keyS.visible=true;const o=O['gl'+best(v)],z=o.rotation.z;mv(o,k=>{o.rotation.z=z-1.05*k})}
