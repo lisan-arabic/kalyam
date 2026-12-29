@@ -38,9 +38,9 @@ def bake(L,im,sz,n):
     C.view_layer.objects.active=L[0];c.samples=n;bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=10,margin_type='EXTEND',use_clear=True)
     a=np.empty(sz*sz*4,'f');i.pixels.foreach_get(a);np.save(B+im+'.npy',a.reshape(sz,sz,4)[::-1,:,:3]);print(im,'готово',time.time()-T0,flush=True)
 raised=('keyS','keyG','book','note1','note2','note3');flat=('rug','picture','clock')
-for n in raised+flat:D.objects[n].hide_render=True
+for n in raised+flat+('curR','pillow'):D.objects[n].hide_render=True
 bake([st],'lm_s',SZ,NS)
-for n in raised+flat:D.objects[n].hide_render=False
+for n in raised+flat+('curR','pillow'):D.objects[n].hide_render=False
 for n in raised:D.objects[n].location.z+=.14
 D.objects['pillow'].location.z+=.28
 for n in('drawerL','drawerR'):D.objects[n].location.x+=.36

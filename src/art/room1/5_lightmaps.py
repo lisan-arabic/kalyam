@@ -10,6 +10,10 @@ K=float(sys.argv[2]) if len(sys.argv)>2 else 2.5
 sr=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,None)**(1/2.4)-.055)
 for n,q in(('lm_s',88),('lm_d',88)):
     a=np.load(B+n+'.npy');m=a.sum(2)>0;print(n,a.shape,'перцентили',np.percentile(a[m],[5,50,95,99,99.9]).round(3),'пусто %.2f'%(1-m.mean()))
+    if 1:
+        # тёмные точки на швах заполняем соседями
+        from scipy import ndimage as nd
+        bad=a.mean(2)<(.03 if n=='lm_d' else .012);ix=nd.distance_transform_edt(bad,return_distances=False,return_indices=True);a=a[tuple(ix)]
     o=den(a);o=np.clip(o,0,None)
     # мягкий перегиб сверху, чтобы солнечное пятно не стало плоским
     x=o/K;t=.75;x=np.where(x>t,t+(1-t)*(1-np.exp(-(x-t)/(1-t))),x);Image.fromarray((sr(x)*255+.5).astype('uint8')).save(O+('light_s.jpg' if n=='lm_s' else 'light_d.jpg'),quality=q,optimize=True,subsampling=0)

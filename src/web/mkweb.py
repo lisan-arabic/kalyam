@@ -19,5 +19,8 @@ s=open(A+'app.js').read()
 for a,b in(("'more','book','talk','doodle']","'more','book','talk','doodle','sheets']"),("mo,bk,tk,dd]=await","mo,bk,tk,dd,sh]=await"),("PIC=Object.fromEntries(ph.map(x=>[x.a,x]));","PIC=Object.fromEntries(ph.map(x=>[x.a,x]));webPhotos(PIC,sh);")):
     assert s.count(a)==1,a;s=s.replace(a,b)
 open(W+'app.js','w').write(s)
+# гостям по открытой ссылке claude.ai не отдаёт модели: говорим правду, а не «закрой приложения»
+s=open(A+'g/escape.js').read();a='Комната не открылась. Закрой другие приложения и попробуй снова.';assert s.count(a)==1
+open(W+'g/escape.js','w').write(s.replace(a,'По этой ссылке комната не открывается. Она работает в приложении «Калям» на Android и iPhone.'))
 s=open(A+'index.html').read();a='<script src="objects.js">';assert s.count(a)==1;open(W+'index.html','w').write(s.replace(a,'<script src="web.js"></script>\n'+a))
 print(len(F),'фото',len(L),'листов',sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(W) for f in fs)//2**20,'МБ')
