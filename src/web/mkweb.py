@@ -7,7 +7,8 @@ for f in('style.css','room.js','objects.js','web/photos.js'):
 for f in glob.glob(A+'g/*.js'):shutil.copy(f,W+'g/')
 for f in glob.glob(A+'data/*.json'):
     if not f.endswith('aud.json'):shutil.copy(f,W+'data/')
-for f in glob.glob(A+'m/*/*'):os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
+FAR=json.loads(open(A+'g/files.js').read().split('=',1)[1].rstrip(';\n'))
+for f in [f for f in glob.glob(A+'m/*/*') if os.path.basename(os.path.dirname(f)) not in FAR]:os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
 P=json.load(open(A+'data/photos.json'));F=list(dict.fromkeys(p['f'] for p in P if p['f'].startswith('w/')));L=[]
 for n in range(0,len(F),16):
     S=Image.new('RGB',(2240,1840),'white');c=[]
@@ -20,7 +21,7 @@ for a,b in(("'more','book','talk','doodle']","'more','book','talk','doodle','she
     assert s.count(a)==1,a;s=s.replace(a,b)
 open(W+'app.js','w').write(s)
 # гостям по открытой ссылке claude.ai не отдаёт модели: говорим правду, а не «закрой приложения»
-s=open(A+'g/escape.js').read();a='Комната не открылась. Закрой другие приложения и попробуй снова.';assert s.count(a)==1
+s=open(A+'g/escape.js').read();a='Комната не открылась. Закрой другие приложения и попробуй снова.';n='Комната не скачалась. Нужен интернет, только один раз: ${mbs(sizeOf(RM.id))} МБ.';d="const dlm=id=>FL(id)&&";assert s.count(a)==s.count(n)==s.count(d)==1;s=s.replace(n,a).replace(d,d+'0&&')
 open(W+'g/escape.js','w').write(s.replace(a,'По этой ссылке комната не открывается. Она работает в приложении «Калям» на Android и iPhone.'))
 s=open(A+'index.html').read();a='<script src="objects.js">';assert s.count(a)==1;open(W+'index.html','w').write(s.replace(a,'<script src="web.js"></script>\n'+a))
 print(len(F),'фото',len(L),'листов',sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(W) for f in fs)//2**20,'МБ')

@@ -17,10 +17,16 @@ assert s.count('pwa.js')==1 and s.count('read.js')==1 and 'viewport-fit' in s an
 for x in('pwa.js','read.js','opus.js'):shutil.copy(D+x,W)
 s=open(W+'pwa.js').read();assert s.count('__VER__')==1;open(W+'pwa.js','w').write(s.replace('__VER__',json.load(open(D+'../../version.json'))['name']))
 open(W+'.nojekyll','w').close();open(W+'style.css','a').write(open(D+'pwa.css').read())
+# комнаты, которые скачиваются по одной: лежат на сайте, но не в общем списке для работы без интернета
+M=D+'../m/';FAR=json.loads(open(D+'../g/files.js').read().split('=',1)[1].rstrip(';\n'))
+for r,q in FAR.items():
+    os.makedirs(W+'m/'+r)
+    for x,(h,n) in q.items():
+        b=open(M+r+'/'+x,'rb').read();assert len(b)==n and hashlib.sha256(b).hexdigest()[:16]==h,(r,x);open(W+'m/'+r+'/'+x,'wb').write(b)
 F={}
 for r,_,fs in os.walk(W):
     for x in fs:
-        if x[0]!='.':p=os.path.join(r,x);F[os.path.relpath(p,W)]=hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]
+        if x[0]!='.' and os.path.basename(r) not in FAR:p=os.path.join(r,x);F[os.path.relpath(p,W)]=hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]
 open(W+'sw.js','w').write(open(D+'sw.src.js').read().replace('__LIST__',json.dumps(dict(sorted(F.items())),ensure_ascii=False)))
 open(W+'_headers','w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n')
 print(len(F),'файлов',sum(os.path.getsize(W+p) for p in F)//2**20,'МБ')
