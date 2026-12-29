@@ -36,7 +36,7 @@ init(){cur=X.V.st;dl='';sh=0},
 place(W){const O=W.O,v=X.V;W.sign(O.note1,ph(v).n1[0],{w:560,h:400,fs:56});W.sign(O.sgT,'الِاسْتِقْبَالُ',{w:600,h:132,fs:84,nb:1,bg:'#0f4a42',fg:'#f1ebdc',c:0xd8d8d8});
   for(let i=1;i<13;i++){W.sign(O['hn'+i],X.AN(num(i)),{w:300,h:160,fs:112,nb:1});O['hk'+i].attach(O['hn'+i])}
   W.sign(O.btUt,'▲',{w:120,h:120,fs:70,nb:1,bg:'#b89a6a',fg:'#2a2118',c:0xffffff});W.sign(O.btDt,'▼',{w:120,h:120,fs:70,nb:1,bg:'#b89a6a',fg:'#2a2118',c:0xffffff});W.sign(O.btOt,'اِفْتَحْ',{w:160,h:160,fs:56,nb:1,bg:'#0f4a42',fg:'#f1ebdc',c:0xffffff});lcd(W,'مُغْلَق','#ff9d8c');
-  O.keyG.position.copy(W.v([4.23,.40,1.52]));O.keyG.rotation.y=Math.PI/2;O.keyG.scale.setScalar(2.1);O.keyG.visible=false},
+  O.sgT.position.y+=.034;O.keyG.position.copy(W.v([4.20,.40,1.545]));O.keyG.rotation.set(0,0,-Math.PI/2);O.keyG.scale.setScalar(2.4);O.keyG.visible=false},
 apply(W,f,ms,mv){const O=W.O,v=X.V,J=W.J;
   if(f==='rk')W.take(O['hk'+want(v)],ms);if(f==='li')lcd(W,'هَاتِف');if(f==='cl'){cur=v.st;lcd(W,X.AN(cur))}
   if(f==='el'){cur=go(v);lcd(W,X.AN(cur));O.keyG.visible=true;for(const[n,q]of[['elL',-.52],['elR',.52]]){const o=O[n],z=J[n].p.z;mv(o,k=>{o.position.z=z+q*k})}}
@@ -50,6 +50,7 @@ touch(n){const F=X.F,v=X.V,W=X.W;
     const o=W.O[n],x=W.J[n].p.x;W.go(180,k=>{o.position.x=x+.006*Math.sin(k*Math.PI)});c().buzz(10);
     if(n==='btO'){if(cur===go(v)){c().buzz([15,40,30]);X.flag('el');X.toast(cur+' этаж. Лифт открыт','الطَّابِقُ '+X.AN(cur))}else{c().buzz(60);X.toast(`Не тот этаж. Лифт вернулся на ${v.st}`,'لَا');cur=v.st;lcd(W,X.AN(cur))}return true}
     const q=cur+(n==='btU'?1:-1);if(q<1||q>9){c().buzz(40);return true}cur=q;lcd(W,X.AN(cur));if(X.P.o.au)c().say(n==='btU'?'اِصْعَدْ':'اِنْزِلْ');return true}
+  if(n==='lift'&&F.has('el')&&!F.has('kg')){X.flag('kg');c().buzz([12,30,18]);X.toast('Золотой ключ у тебя','مِفْتَاح');return true}
   if(n==='lift'&&!F.has('el')){X.toast('Лифт закрыт. Кнопки справа от него','مِصْعَد');return true}},
 use(n,k){if(k==='rk'){if(n==='lpan'||/^bt/.test(n)||n==='lift'){X.sel=null;c().buzz([20,40,20]);X.flag('li');X.toast('Лифт включён. На экране: телефон','هَاتِف');return true}return false}},
 act(f,d){if(f==='sy')hear();if(f==='sw'){sh=1;tw()}
@@ -95,7 +96,7 @@ init(){out=[]},
 place(W){const O=W.O,v=X.V;drawB(W);W.sign(O.note1,ph(v).n1[0],{w:540,h:392,fs:60});W.sign(O.note2,ph(v).n2[0],{w:680,h:480,fs:64});W.sign(O.kscr,'رَقْمُ الْبَوَّابَةِ؟',{w:640,h:500,fs:92,nb:1,bg:'#0b2a33',fg:'#d8fff1',c:0xffffff});
   const S=(n,t,w,h,fs)=>W.sign(O[n],t,{w,h,fs,nb:1,bg:'#0f2f45',fg:'#f1f6f8',c:0xe6e6e6});S('sgA','تَسْجِيلُ السَّفَرِ',860,290,130);S('sgB','الْحَقَائِبُ',1300,240,160);S('sgX','التَّفْتِيشُ',600,270,130);S('sgG','الْبَوَّابَةُ',920,260,160);
   for(let r=1;r<4;r++){W.sign(O['rw'+r],X.AN(r),{w:200,h:200,fs:150,nb:1,bg:'#0f2f45',fg:'#f1f6f8'});for(let k=1;k<4;k++)W.sign(O['st'+r+k],LT[3-k],{w:200,h:160,fs:120,nb:1})}
-  O.pass.position.z-=.05;O.pass.visible=false;const b=W.J['bg'+v.bg].p;O.pspt.position.set(b.x-.17,b.y+.02,b.z);O.pspt.rotation.y=Math.PI/2;O.pspt.scale.setScalar(1.35);O.pspt.visible=false;O.keyG.position.copy(W.v([1.62,-2.64,1.50]));O.keyG.rotation.y=Math.PI;O.keyG.scale.setScalar(1.5);O.keyG.visible=false},
+  O.pass.position.z-=.05;O.pass.visible=false;const b=W.J['bg'+v.bg].p;O.pspt.position.set(b.x-.17,b.y+.02,b.z);O.pspt.rotation.y=Math.PI/2;O.pspt.scale.setScalar(1.35);O.pspt.visible=false;O.keyG.position.copy(W.v([1.62,-2.64,1.50]));O.keyG.rotation.set(Math.PI/2,0,0);O.keyG.scale.setScalar(2.3);O.keyG.visible=false},
 apply(W,f,ms,mv){const O=W.O,v=X.V,J=W.J;
   if(f==='gt'){O.pass.visible=true;const z=J.pass.p.z;mv(O.pass,k=>{O.pass.position.z=z-.05+.05*k})}if(f==='bp')W.take(O.pass,ms);
   if(f==='bg'){const o=O['bg'+v.bg],x=J['bg'+v.bg].p.x;mv(o,k=>{o.position.x=x-.17*k});const p=O.pspt;p.visible=true;p.position.set(x-.17-.32,J['bg'+v.bg].p.y+.005,J['bg'+v.bg].p.z)}
@@ -126,7 +127,7 @@ const ph=v=>{const f=v.fl[v.q],g=CT[f[0]];return{n1:[`قِطَارِي إِلَ�
 let lv=[1,1,1],pk={},run=0;
 const board=()=>{X.note='brd';const v=X.V;X.panel(`<div class="ntc brd"><div class="fls" dir="rtl"><b lang="ar">الْمَدِينَة</b><b lang="ar">السَّاعَة</b><b lang="ar">الرَّصِيف</b>${v.fl.map(f=>`<span lang="ar">${CT[f[0]][0]}</span><span>${tx(f[1])}</span><span>${X.AN(f[2])}</span>`).join('')}</div><p class="tlt">Сейчас на часах ${tx(v.t)}</p><button class="go" data-x="cls">Понятно</button></div>`)};
 function drawB(W){const k=document.createElement('canvas');k.width=1104;k.height=648;const x=k.getContext('2d');x.fillStyle='#0a1512';x.fillRect(0,0,1104,648);x.textBaseline='middle';x.direction='rtl';const L=(t,px,y,al,s,cl)=>{x.fillStyle=cl;x.font=`700 ${s}px ${fam}`;x.textAlign=al;x.fillText(t,px,y)};x.fillStyle='#0f4a42';x.fillRect(0,0,1104,116);L('الْمَدِينَة',1064,56,'right',58,'#eaf6f2');L('السَّاعَة',500,56,'center',58,'#eaf6f2');L('الرَّصِيف',150,56,'center',58,'#eaf6f2');X.V.fl.forEach((f,i)=>{const y=186+i*130;if(i%2){x.fillStyle='#10231f';x.fillRect(0,y-65,1104,130)}L(CT[f[0]][0],1064,y-4,'right',82,'#f3efdf');L(tx(f[1]),500,y,'center',82,'#8df0cf');L(X.AN(f[2]),150,y,'center',88,'#8df0cf')});W.canv(W.O.brd,k,0xf0f0f0)}
-function face(W){const k=document.createElement('canvas');k.width=k.height=640;const x=k.getContext('2d'),[h,m]=tm(X.V.t);x.fillStyle='#f6f4ea';x.fillRect(0,0,640,640);x.translate(320,320);x.fillStyle='#17323a';x.textAlign='center';x.textBaseline='middle';x.font=`700 62px ${fam}`;for(let i=1;i<=12;i++){const a=i*Math.PI/6;x.fillText(X.AN(i),Math.sin(a)*232,-Math.cos(a)*232+4)}for(let i=0;i<60;i++){x.save();x.rotate(i*Math.PI/30);x.fillRect(i%5?-2:-4,-300,i%5?4:8,i%5?12:20);x.restore()}const H=(a,l,w,cl)=>{x.save();x.rotate(a);x.strokeStyle=cl;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(0,34);x.lineTo(0,-l);x.stroke();x.restore()};H((h%12+m/60)*Math.PI/6,140,18,'#17323a');H(m*Math.PI/30,222,11,'#0b7a76');x.beginPath();x.arc(0,0,16,0,7);x.fill();W.canv(W.O.clkf,k,0xe8e8e8)}
+function face(W){const k=document.createElement('canvas');k.width=k.height=640;const x=k.getContext('2d'),[h,m]=tm(X.V.t);x.translate(320,320);x.fillStyle='#f6f4ea';x.beginPath();x.arc(0,0,318,0,7);x.fill();x.fillStyle='#17323a';x.textAlign='center';x.textBaseline='middle';x.font=`700 62px ${fam}`;for(let i=1;i<=12;i++){const a=i*Math.PI/6;x.fillText(X.AN(i),Math.sin(a)*232,-Math.cos(a)*232+4)}for(let i=0;i<60;i++){x.save();x.rotate(i*Math.PI/30);x.fillRect(i%5?-2:-4,-300,i%5?4:8,i%5?12:20);x.restore()}const H=(a,l,w,cl)=>{x.save();x.rotate(a);x.strokeStyle=cl;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(0,34);x.lineTo(0,-l);x.stroke();x.restore()};H((h%12+m/60)*Math.PI/6,140,18,'#17323a');H(m*Math.PI/30,222,11,'#0b7a76');x.beginPath();x.arc(0,0,16,0,7);x.fill();W.canv(W.O.clkf,k,0xe8e8e8);W.O.clkf.material.alphaTest=.5}
 const cts=v=>[...new Set(v.fl.map(f=>f[0]))];
 function mach(){X.note='tkm';const v=X.V,b=(k,i,t,l='')=>`<button data-x="tk" data-k="${k}" data-v="${i}" aria-pressed="${pk[k]===i}"${l}>${t}</button>`;X.panel(`<div class="ntc tkm"><div class="tko" lang="ar">${cts(v).map(i=>b('c',i,CT[i][0])).join('')}</div><div class="tko n4">${[1,2,3,4].map(i=>b('n',i,X.AN(i))).join('')}</div><div class="tko">${b('w',0,'→',' aria-label="в одну сторону"')}${b('w',1,'⇄',' aria-label="две стрелки"')}</div><p class="tlt">Выбери по записке</p><button class="go" data-x="tkg">Напечатать</button><button data-x="cls">Отойти</button></div>`)}
 // путь поезда: прямая и три развилки, как у модели
@@ -134,7 +135,7 @@ const TX=-.55,Y0=.10-.50,OF=[.40,.20,.10],ZL=.8175;
 function pos(s,d){let x=TX,y=Y0+s;const u=(s-.10)/.25;for(let k=0;k<3;k++){const t=Math.max(0,Math.min(1,u-k));x+=d[k]*OF[k]*t*t*(3-2*t)}return[x,y]}
 const S0=-.02,S1=.80;
 function put(W,s,d){const o=W.O.loco,a=pos(s-.03,d),b=pos(s+.05,d),p=pos(s,d);o.position.copy(W.v([p[0],p[1],ZL]));o.rotation.y=-Math.atan2(b[0]-a[0],b[1]-a[1])}
-function arrow(W,i){W.sign(W.O['la'+(i+1)],lv[i]>0?'→':'←',{w:240,h:120,fs:110,nb:1,bg:'#10181c',fg:'#8df0cf',c:0xffffff})}
+function arrow(W,i){const k=document.createElement('canvas');k.width=240;k.height=120;const x=k.getContext('2d');x.fillStyle='#10181c';x.fillRect(0,0,240,120);x.translate(120,60);if(lv[i]<0)x.scale(-1,1);x.strokeStyle='#8df0cf';x.lineWidth=17;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-62,0);x.lineTo(62,0);x.moveTo(24,-36);x.lineTo(62,0);x.lineTo(24,36);x.stroke();W.canv(W.O['la'+(i+1)],k,0xffffff)}
 function tilt(W,i,ms){const o=W.O['lv'+(i+1)],a=o.rotation.z,b=-lv[i]*.42;if(ms)W.go(ms,k=>{o.rotation.z=a+(b-a)*k});else o.rotation.z=b;arrow(W,i)}
 function go(){const W=X.W,d=[...lv],ok=d.every((q,i)=>q===X.V.rt[i]);if(run)return;run=1;c().buzz(12);W.go(2600,k=>put(W,S0+(S1-S0)*k,d),()=>{if(X.W!==W)return;if(ok){run=0;c().buzz([15,40,30]);X.flag('rl');X.toast('Поезд приехал. Шкатулка открыта','وَصَلَ الْقِطَارُ')}else{c().buzz(60);X.toast('Не та платформа. Поезд возвращается','لَا');W.go(1300,k=>put(W,S1+(S0-S1)*k,d),()=>{run=0})}})}
 const DYN={brd:'brd',clkf:'clk',note1:'dsk',tscr:'tkt',tick:'tkt',tickt:'tkt',sgT:'tkt',loco:'tbl',go:'tbl',got:'tbl',blid:'tbl',keyG:'tbl',sgS:null,sgG:'door',door:'door',purse:'lkr',note2:'lkr'};for(let i=1;i<6;i++)DYN['lk'+i]=DYN['ln'+i]='lkr';for(let i=1;i<4;i++)DYN['lv'+i]=DYN['la'+i]='tbl';
@@ -142,7 +143,7 @@ const alias={brd:'board',clkf:'clock',tscr:'tmach',sgT:'tmach',tickt:'tick',got:
 const LK=n=>-1.55+.44*(n-.5),pl=()=>X.V.fl[X.V.q][2];
 return{id:'room10',rv:3,t:'Вокзал',ar:'مَحَطَّةُ الْقِطَارِ',pic:'esc10',first:{t:250,d:20,fl:[[2,270,3],[1,270,5],[2,310,1],[0,300,4]],q:0,n:2,w:1,rt:[1,-1,1]},
 plan(r,p){const R=n=>Math.floor(r()*n),D=[10,15,20,30,60],d=D[R(5)],o=pickN(r,D.filter(x=>x!==d),2),t=60+5*R(132),g=pickN(r,[...CT.keys()],3),b=pickN(r,[1,2,3,4,5],4),L=[[g[0],(t+d)%720,b[0]],[g[1],(t+d)%720,b[1]],[g[0],(t+o[0])%720,b[2]],[g[2],(t+o[1])%720,b[3]]],i=pickN(r,[0,1,2,3],4);return{t:t%720,d,fl:i.map(k=>L[k]),q:i.indexOf(0),n:1+R(4),w:R(2),rt:[0,1,2].map(()=>r()<.5?-1:1)}},
-HOME:[[2.65,-1.95,1.62],[-1.2,1.5,1.1]],exit:[2.39,-2.7],
+HOME:[[1.45,-1.9,1.64],[-.75,1.7,1.05]],exit:[2.39,-2.7],
 Z:{brd:[[-1.0,-.85,1.8],[-1.12,2.7,1.98]],clk:[[.62,.35,1.75],[.62,2.7,2.22]],dsk:[[.62,.75,1.6],[.62,2.26,1.05]],lkr:[[.15,-.45,1.62],[3.1,-.45,1.08]],tkt:[[1.30,1.72,1.55],[2.68,1.72,1.24]],tbl:[[-.55,-1.72,2.12],[-.55,.0,.80]],bnc:[[-1.2,-.9,1.5],[-1.2,-2.4,.6]],win:[[-.9,.9,1.6],[-3.2,0,1.6]],door:[[2.33,-1.2,1.45],[2.39,-2.7,1.08]]},
 PR:[['board',[-2.15,-.15,2.6,2.7,1.4,2.64],'brd'],['clock',[.19,1.05,2.62,2.7,1.82,2.68],'clk'],['desk',[.05,1.2,1.98,2.6,0,1.02],'dsk'],['bell',[.86,.98,2.22,2.34,1.02,1.1],'dsk'],['lockb',[2.70,3.2,-1.58,.68,0,1.66],'lkr'],['tmach',[2.64,3.2,1.34,2.1,0,1.94],'tkt'],['ttable',[-1.48,.38,-.54,.74,0,.84],'tbl'],['panel',[-.98,-.12,-.74,-.53,.70,.815],'tbl'],['houses',[-1.42,-.98,-.35,.08,.80,.94],'tbl'],['kbox',[.09,.30,-.02,.12,.80,.9],'tbl'],['bench',[-1.85,-.55,-2.6,-1.95,0,.95],'bnc'],['case',[-3.1,-1.9,-2.6,-2.0,0,.6],'bnc'],['hat',[-1.7,-1.4,-2.45,-2.1,.45,.6],'bnc'],['plant',[-3.05,-2.35,1.9,2.6,0,.9],'win'],['ext',[1.45,1.8,-2.6,-2.25,0,.6],null],['window',[-3.3,-3.15,-1.75,1.75,.85,2.75],'win'],['sign',[-2.0,-.4,-2.7,-2.66,1.62,2.22],'bnc'],['lampc',[-1.85,-1.35,-.05,.45,2.7,3.0],null],['lampc',[.65,1.15,-.05,.45,2.7,3.0],null]],
 DYN,deep:/^desk|board|^clock|lockb|ttable|tmach|bench|kbox/,alias,soft:[],locks:/^lk|kbox/,sideX:/^lk/,
@@ -156,11 +157,11 @@ MSG:{lk:'камера открыта',pu:'кошелёк найден',n2:'ли�
 inv:()=>[X.F.has('pu')&&!X.F.has('tm')&&'pu',X.F.has('kg')&&!X.F.has('ex')&&'kg'].filter(Boolean),IT:{pu:['مَحْفَظَة','кошелёк','purse','Теперь нажми на билетный автомат'],kg:['مِفْتَاح','золотой ключ','key']},
 note:k=>ph(X.V)[k],vis:n=>n==='purse'||n==='note2'?X.F.has('lk'):n==='tick'?X.F.has('tm'):n==='keyG'?X.F.has('rl'):true,box(n,b){if(/^(lv|go)/.test(n))b.expandByScalar(.02)},
 init(){lv=[1,1,1];lv=X.V.rt.map((q,i)=>i===1?q:-q);pk={};run=0},
-place(W){const O=W.O,v=X.V,q=LK(pl());drawB(W);face(W);W.sign(O.note1,ph(v).n1[0],{w:640,h:457,fs:52});W.sign(O.note2,ph(v).n2[0],{w:500,h:400,fs:60});W.sign(O.tscr,'اِشْتَرِ تَذْكِرَةً',{w:640,h:520,fs:104,nb:1,bg:'#0b2a33',fg:'#d8fff1',c:0xffffff});W.sign(O.tickt,'تَذْكِرَة',{w:340,h:120,fs:80,nb:1});W.sign(O.got,'●',{w:90,h:90,fs:60,nb:1,bg:'#0f4a42',fg:'#8df0cf',c:0xffffff});
+place(W){const O=W.O,v=X.V,q=LK(pl());drawB(W);face(W);W.sign(O.note1,ph(v).n1[0],{w:640,h:457,fs:52});W.sign(O.note2,ph(v).n2[0],{w:500,h:400,fs:60});W.sign(O.tscr,'اِشْتَرِ تَذْكِرَةً',{w:640,h:520,fs:104,nb:1,bg:'#0b2a33',fg:'#d8fff1',c:0xffffff});W.sign(O.tickt,'تَذْكِرَة',{w:340,h:120,fs:80,nb:1});{const k=document.createElement('canvas');k.width=k.height=96;const x=k.getContext('2d');x.fillStyle='#0f4a42';x.fillRect(0,0,96,96);x.fillStyle='#8df0cf';x.beginPath();x.moveTo(30,20);x.lineTo(78,48);x.lineTo(30,76);x.fill();W.canv(O.got,k,0xffffff)}
   const S=(n,t,w,h,fs)=>W.sign(O[n],t,{w,h,fs,nb:1,bg:'#0f2f45',fg:'#f1f6f8',c:0xe6e6e6});S('sgG','إِلَى الْقِطَارِ',920,260,150);S('sgS','مَحَطَّةُ الْقِطَارِ',1200,390,190);S('sgT','التَّذَاكِرُ',600,160,110);
   for(let i=1;i<6;i++){W.sign(O['ln'+i],X.AN(i),{w:200,h:200,fs:150,nb:1});O['lk'+i].attach(O['ln'+i])}
   O.purse.position.copy(W.v([2.92,q-.08,.968]));O.purse.scale.setScalar(1.15);O.note2.position.copy(W.v([3.17,q+.03,1.20]));O.note2.scale.setScalar(1.2);O.tick.attach(O.tickt);O.tick.scale.setScalar(1.3);
-  O.keyG.position.copy(W.v([TX+.745,.05,.842]));O.keyG.rotation.set(-Math.PI/2,0,Math.PI/2);O.keyG.scale.setScalar(1.0);for(const n of['purse','note2','tick','keyG'])O[n].visible=false;put(W,S0,lv);for(let i=0;i<3;i++)tilt(W,i)},
+  O.keyG.position.copy(W.v([TX+.745,.045,.872]));O.keyG.rotation.set(.6,0,0);O.keyG.scale.setScalar(1.9);for(const n of['purse','note2','tick','keyG'])O[n].visible=false;put(W,S0,lv);for(let i=0;i<3;i++)tilt(W,i)},
 apply(W,f,ms,mv){const O=W.O,v=X.V;
   if(f==='lk'){O.purse.visible=O.note2.visible=true;const o=O['lk'+pl()],a=o.rotation.y;mv(o,k=>{o.rotation.y=a+1.95*k})}if(f==='pu')W.take(O.purse,ms);
   if(f==='tm')O.tick.visible=true;if(f==='tp')W.take(O.tick,ms);
@@ -176,7 +177,8 @@ touch(n){const F=X.F,v=X.V,W=X.W;
   if(n==='tick'){X.read('tp');X.flag('tp');return true}
   if(/^lv/.test(n)){if(run||F.has('rl'))return true;const i=+n[2]-1;lv[i]=-lv[i];tilt(W,i,200);c().buzz(10);const q=SD[lv[i]];X.toast(q[1],q[0]);if(X.P.o.au)c().say(q[0]);return true}
   if(n==='go'){if(F.has('rl'))return true;if(!F.has('tp')){X.toast('Куда ехать, написано на билете','تَذْكِرَة');return true}go();return true}
-  if(n==='kbox'&&!F.has('rl')){X.shut2('blid');return true}},
+  if(n==='kbox'&&!F.has('rl')){X.shut2('blid');return true}
+  if(n==='kbox'&&!F.has('kg')){X.flag('kg');c().buzz([12,30,18]);X.toast('Золотой ключ у тебя','مِفْتَاح');return true}},
 use(n,k){if(k==='pu'&&n==='tmach'){X.sel=null;if(X.F.has('n2'))mach();else X.toast('Прочитай листок в камере','وَرَقَة');return true}},
 act(f,d){if(f==='tk'){pk[d.k]=+d.v;c().buzz(8);if(X.P.o.au&&d.k==='c')c().say(CT[+d.v][0]);mach()}
   if(f==='tkg'){const v=X.V,ok=pk.c===v.fl[v.q][0]&&pk.n===v.n&&pk.w===v.w,e=$('.tkm .tlt');if([pk.c,pk.n,pk.w].some(q=>q===undefined)){e.textContent='Выбери город, число билетов и стрелку';return}if(ok){X.shut();c().buzz([15,40,30]);X.flag('tm');X.toast('Билет напечатан','تَذْكِرَة')}else{c().buzz(60);e.textContent=pk.c!==v.fl[v.q][0]?'Не тот город':pk.n!==v.n?'Не то число билетов':'Проверь стрелку: туда или туда и обратно'}}},
@@ -224,7 +226,7 @@ note:k=>ph(X.V)[k],vis:n=>n==='note2'?X.F.has('dy'):n==='keyG'?X.F.has('pc'):tru
 init(){st=[];ty='';sh=X.P.o?.au===0?1:0;bad=0},
 place(W){const O=W.O,v=X.V;W.sign(O.note1,ph(v).n1[0],{w:560,h:406,fs:58});W.sign(O.note2,ph(v).n2[0],{w:500,h:350,fs:60});W.sign(O.cal,'أَيَّامُ الْأُسْبُوعِ',{w:1200,h:170,fs:110,nb:1,bg:'#0f4a42',fg:'#f1ebdc',c:0xe0e0e0});screen();
   for(let i=1;i<6;i++){spine(W,i);O['bd'+i].attach(O['bl'+i])}for(let i=1;i<8;i++){W.sign(O['dt'+i],DY[i-1][0],{w:290,h:210,fs:62,nb:1});O['dy'+i].attach(O['dt'+i])}
-  O.keyG.position.copy(W.v([1.02,-2.28,.80]));O.keyG.rotation.y=Math.PI;O.keyG.scale.setScalar(1.7);O.note2.visible=O.keyG.visible=false},
+  O.keyG.position.copy(W.v([1.02,-2.28,.80]));O.keyG.rotation.set(Math.PI/2,0,0);O.keyG.scale.setScalar(2.3);O.note2.visible=O.keyG.visible=false},
 apply(W,f,ms,mv){const O=W.O,v=X.V;
   if(f==='dy'){W.sign(O['dt'+(pic(v)+1)],DY[pic(v)][0],{w:290,h:210,fs:62,nb:1,bg:'#bfe6d6'});O.note2.visible=true}
   if(f==='bd'){st=seq(v);for(const i of st)O['bd'+i].position.x=W.J['bd'+i].p.x-.13;screen()}

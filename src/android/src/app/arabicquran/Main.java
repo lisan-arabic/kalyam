@@ -76,7 +76,8 @@ public class Main extends Activity {
         setContentView(web);
         Update.seen = seen;
         Sound.seen = heard;
-        web.loadUrl("https://" + HOST + "/index.html");
+        String g = b == null ? code(getIntent()) : null;
+        web.loadUrl("https://" + HOST + "/index.html" + (g == null ? "" : "#g=" + g));
         tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
             @Override public void onInit(int st) {
                 try {
@@ -86,6 +87,18 @@ public class Main extends Activity {
                 } catch (RuntimeException e) { }
             }
         });
+    }
+
+    /** Приглашение в группу: kalyam://g/КОД. Чужому приложению не верим, берём только шесть букв и цифр. */
+    static String code(Intent i) {
+        Uri u = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : i.getData();
+        String c = u != null && "kalyam".equals(u.getScheme()) && "g".equals(u.getHost()) ? u.getLastPathSegment() : null;
+        return c != null && c.matches("[A-Z0-9]{6}") ? c : null;
+    }
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String c = code(i);
+        if (c != null && web != null) web.evaluateJavascript("window.__join&&__join('" + c + "')", null);
     }
 
     WebResourceResponse sound(String name, Uri u) {
