@@ -67,7 +67,7 @@ function solo(){keep();const o={...P.o},W=words(o);P.G.prep?.(o);o.ws=c.mix(W,60
 const mark=()=>{if(P.solo||!P.g?.st)return;c.mem().run={id:P.g.id,g:P.g,h:P.host,m:P.mine,y:P.y,e:P.ph==='end'?1:0,t:Date.now()};c.save()};
 // игра, из которой выбросило не больше десяти минут назад
 // новые комнаты старая версия приложения не знает: у них номер на единицу больше
-const okv=g=>g.v===D0()||g.v===D0()+1&&!!GAMES[byM(g.m)]?.ver?.(g.o||{}),D0=()=>(c||window.Party.ctx()).net.v;
+const okv=g=>g.v===D0()||g.v>D0()&&g.v-D0()===GAMES[byM(g.m)]?.ver?.(g.o||{}),D0=()=>(c||window.Party.ctx()).net.v;
 const fresh=()=>{const r=c.mem().run;return r?.g&&Date.now()-r.t<6e5?r:null},lost=()=>{const r=!P.ph&&fresh();return r&&!r.e&&!r.y?.q&&GAMES[byM(r.g.m)]&&okv(r.g)?r:null};
 
 /* ---------- от друзей ---------- */
