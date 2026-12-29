@@ -7,6 +7,7 @@ for f in('style.css','room.js','objects.js','web/photos.js'):
 for f in glob.glob(A+'g/*.js'):shutil.copy(f,W+'g/')
 for f in glob.glob(A+'data/*.json'):
     if not f.endswith('aud.json'):shutil.copy(f,W+'data/')
+for f in glob.glob(A+'m/*/*'):os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
 P=json.load(open(A+'data/photos.json'));F=list(dict.fromkeys(p['f'] for p in P if p['f'].startswith('w/')));L=[]
 for n in range(0,len(F),16):
     S=Image.new('RGB',(2240,1840),'white');c=[]
