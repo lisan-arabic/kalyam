@@ -34,11 +34,11 @@ const uline=()=>{const u=P.o.u;return u.length>1?`Тем выбрано: ${u.len
 const units=()=>{const s=c.mem(),b=P.bk||P.o.u[0][0],L=c.units(b);return`<div class="pg"><div class="gt"><button data-x="ub">Готово</button><b>Темы</b></div>${seg('bk',[['1','Книга 1'],['2','Книга 2'],['3','Книга 3']],b)}<div class="ul">${L.map(u=>`<button data-k="u" data-v="${u.id}" aria-pressed="${P.o.u.includes(u.id)}">${u.n}. ${h(u.ru)}</button>`).join('')}</div><div class="row"><button data-x="ubook">Вся книга</button><button data-x="useen">Все, что я учу</button><button data-x="unone">Только текущая</button></div></div>`};
 function setupHtml(){const G=P.G,o=P.o,n=G.nomat?0:words(P.o).length,min=G.nomat?0:G.words?.(o)||8,net=c.net.on();
   return`<div class="pg"><div class="gt"><button data-x="quit">Назад</button><b></b><button data-x="rules">Правила</button></div>
-  <h2>${G.t}</h2><p class="arh" lang="ar">${G.ar}</p>${seg('solo',[[1,'Одному'],[0,'С друзьями']],P.solo?1:0)}
+  <h2>${G.t}</h2><p class="arh" lang="ar">${G.ar}</p>${seg('solo',[[1,'Одному'],[0,'С друзьями']],P.solo?1:0)}${P.solo||net?'':`<div class="gfm">${c.net.form()}</div>`}
   ${G.nomat?'':`<button class="rw" data-x="units"><span>Темы</span><b>${uline()}</b></button>
   <p class="lb">Какие слова</p>${seg('w',WHAT,o.w)}<p class="nt ${n<min?'bad':''}" id="cnt">${n<min?`Подходящих слов ${n}, нужно хотя бы ${min}. Добавь тему.`:`Подходящих слов: ${n}`}</p>`}
   ${G.opts(o,seg,swi,P.solo)}
-  <div class="bt">${P.solo?`<button class="go" data-x="solo" ${n<min?'disabled':''}>Играть</button>`:net?`<button class="go" data-x="make" ${n<min?'disabled':''}>Создать игру</button>`:c.net.form()}</div></div>`}
+  <div class="bt" ${P.solo||net?'':'hidden'}>${P.solo?`<button class="go" data-x="solo" ${n<min?'disabled':''}>Играть</button>`:net?`<button class="go" data-x="make" ${n<min?'disabled':''}>Создать игру</button>`:''}</div></div>`}
 // материал: только слова выбранных тем
 const words=o=>P.G.fit(c.words(o.u,o.w),o);
 
