@@ -44,7 +44,7 @@ const words=o=>P.G.fit(c.words(o.u,o.w),o);
 
 /* ---------- лобби ---------- */
 function make(){const o={...P.o},W=words(o);keep();P.G.prep?.(o);o.ws=c.mix(W,60).map(w=>c.ix(w));
-  const g={id:c.net.nid(),m:P.G.m,u:o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v,o};
+  const g={id:c.net.nid(),m:P.G.m,u:o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v+(P.G.ver?.(o)||0),o};
   P.host=c.net.id();enter(g,1)}
 function enter(g,own,calm){clearInterval(tick);clearInterval(cdT);cd=0;P.G?.stop?.();const k=byM(g.m);Object.assign(P,{k,G:GAMES[k],g:own?g:{...g},o:{...GAMES[k].def,...g.o},ph:'lobby',solo:0,mine:own?1:0,y:{id:g.id,rd:own?1:0}});if(calm)return;put(true);paint();tick=setInterval(beat,1000)}
 const beat=()=>{if(!alive())return;if(P.ph==='lobby')lobby()};
@@ -66,7 +66,9 @@ function solo(){keep();const o={...P.o},W=words(o);P.G.prep?.(o);o.ws=c.mix(W,60
 // запоминаем ход, чтобы после закрытия приложения вернуться в ту же игру
 const mark=()=>{if(P.solo||!P.g?.st)return;c.mem().run={id:P.g.id,g:P.g,h:P.host,m:P.mine,y:P.y,e:P.ph==='end'?1:0,t:Date.now()};c.save()};
 // игра, из которой выбросило не больше десяти минут назад
-const fresh=()=>{const r=c.mem().run;return r?.g&&Date.now()-r.t<6e5?r:null},lost=()=>{const r=!P.ph&&fresh();return r&&!r.e&&!r.y?.q&&GAMES[byM(r.g.m)]&&r.g.v===c.net.v?r:null};
+// новые комнаты старая версия приложения не знает: у них номер на единицу больше
+const okv=g=>g.v===D0()||g.v===D0()+1&&!!GAMES[byM(g.m)]?.ver?.(g.o||{}),D0=()=>(c||window.Party.ctx()).net.v;
+const fresh=()=>{const r=c.mem().run;return r?.g&&Date.now()-r.t<6e5?r:null},lost=()=>{const r=!P.ph&&fresh();return r&&!r.e&&!r.y?.q&&GAMES[byM(r.g.m)]&&okv(r.g)?r:null};
 
 /* ---------- от друзей ---------- */
 // зовут в игру: сам захожу, только если и так стою у игр
@@ -96,7 +98,7 @@ function click(e){const b=e.target.closest('button');if(!b){if(e.target.classLis
 function set(k,v){const o=P.o;if(k==='solo')P.solo=+v;else if(k==='bk')P.bk=v;else if(k==='u')o.u=o.u.includes(v)?o.u.filter(x=>x!==v):[...o.u,v];else o[k]=/^\d+$/.test(v)?+v:v;const y=R.scrollTop;paint();R.scrollTop=y}
 function quit(){const w=P.ph;clearInterval(tick);clearInterval(cdT);if(w==='play'){P.G.quit?.();mark()}else if(!P.solo&&w==='end')delete c.mem().run;P.G?.stop?.();const live=P.g&&!P.solo;if(live&&w!=='play')P.y=null;P.ph='';P.sub='';if(live){if(w==='lobby')P.g=null;put(true)}else P.g=null;delete document.body.dataset.pt;c.quit()}
 function end(){P.ph='end';if(P.solo||P.g.st?.includes(c.net.id()))c.did();mark();paint();if(R)R.scrollTop=0}
-function again(){if(P.solo){P.o={...P.G.def,...c.mem().o?.[P.k]};return solo()}P.o={...P.g.o};delete P.o.ws;delete P.o.kx;P.G.prep?.(P.o);const W=words(P.o);P.o.ws=W.length?c.mix(W,60).map(w=>c.ix(w)):P.g.o.ws;P.host=c.net.id();enter({id:c.net.nid(),m:P.G.m,u:P.o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v,o:P.o},1)}
+function again(){if(P.solo){P.o={...P.G.def,...c.mem().o?.[P.k]};return solo()}P.o={...P.g.o};delete P.o.ws;delete P.o.kx;P.G.prep?.(P.o);const W=words(P.o);P.o.ws=W.length?c.mix(W,60).map(w=>c.ix(w)):P.g.o.ws;P.host=c.net.id();enter({id:c.net.nid(),m:P.G.m,u:P.o.u[0],s:crypto.getRandomValues(new Uint32Array(1))[0]>>>1,v:c.net.v+(P.G.ver?.(P.o)||0),o:P.o},1)}
 
 /* ---------- своя арабская клавиатура: на телефоне её часто нет ---------- */
 const KB=['ضصثقفغعهخحجد','شسيبلاتنمكط','ئءؤرىةوزظذ','أإآ'],HR='\u064e\u064f\u0650\u0652\u0651\u064b\u064c\u064d';
@@ -106,5 +108,5 @@ const type=(s,x)=>x==='<'?s.slice(0,-1):(s+x).slice(0,60);
 const norm=s=>c.bare(s).replace(/ـ/g,'').replace(/[؟!.,،]/g,'').replace(/\s+/g,' ').trim(),soft=s=>norm(s).replace(/[أإآٱ]/g,'ا'),noAl=s=>s.replace(/(^| )ال(?=..)/g,'$1');
 const full=s=>s.normalize('NFC').replace(/ـ/g,'').replace(/\s+/g,' ').trim();
 function spark(x,y,n=22){if(!alive())return;for(let k=0;k<n;k++){const s=document.createElement('u'),a=Math.random()*6.3,d=60+Math.random()*150;s.className='cf';s.style.cssText=`left:${x}px;top:${y}px;background:hsl(${150+Math.random()*60} 60% ${55+Math.random()*30}%)`;R.append(s);s.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+90}px) rotate(${a*200}deg)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>s.remove()}}
-return{P,reg,open,setup,called,join,peer,inked,quit,end,again,paint,put,mark,crew,mates,me,name,ava,isHost,kbd,type,norm,soft,noAl,full,spark,h,$,$$,sheet,alive,
+return{P,okv,reg,open,setup,called,join,peer,inked,quit,end,again,paint,put,mark,crew,mates,me,name,ava,isHost,kbd,type,norm,soft,noAl,full,spark,h,$,$$,sheet,alive,
   lost,g:()=>{if(P.ph)return P.mine&&P.g?P.g:null;const r=lost();return r?.m?r.g:null},y:()=>P.solo?null:P.y||(P.ph?null:lost()?.y)||null,games:GAMES,ctx:()=>c,init:x=>{c=x},pause:()=>{}}})();
