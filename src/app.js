@@ -5,7 +5,7 @@ const app=$('#app'),sheet=$('#sheet');
 const DAY=864e5,GAP=[0,1,3,7,16,35,75,150];
 const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const week=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d)};
-const TABS=[['lesson','Урок'],['quran','Коран'],['games','Игры'],['class','Друзья'],['me','Я']],OLD={today:'lesson',lessons:'lesson',forms:'forms'};
+const TABS=[['lesson','Урок'],['games','Игры'],['quran','Коран'],['class','Друзья'],['me','Я']],OLD={today:'lesson',lessons:'lesson',forms:'forms'};
 const PRON=['я','ты (мужчине)','ты (женщине)','он','она','вы двое','они двое (м.)','они двое (ж.)','мы','вы (мужчинам)','вы (женщинам)','они (м.)','они (ж.)'];
 const PAR=['أَنَا','أَنْتَ','أَنْتِ','هُوَ','هِيَ','أَنْتُمَا','هُمَا','هُمَا','نَحْنُ','أَنْتُمْ','أَنْتُنَّ','هُمْ','هُنَّ'];
 const TENSE=['Прошедшее','Настоящее','Будущее','Повеление'],IMP=[1,2,5,9,10];
@@ -54,7 +54,7 @@ function merge(o){
   for(const[k,v]of Object.entries(o.w||{}))if(!S.w[k]||(v.t||0)>(S.w[k].t||0))S.w[k]=v;
   for(const m of o.my||[])if(!S.my.some(x=>x.a===m.a))S.my.push(m);
   for(const d of o.dl||[])if(!(S.dl||[]).some(x=>x.i===d.i))S.dl=[...(S.dl||[]),d];
-  for(const l of o.ls||[]){const i=(S.ls||[]).findIndex(x=>x.i===l.i);if((S.lx||[]).includes(l.i))continue;if(i<0)S.ls=[...(S.ls||[]),l].sort((a,b)=>a.i-b.i);else if((l.t||0)>(S.ls[i].t||0))S.ls[i]=l}S.td={...o.td,...S.td};S.srt={...o.srt,...S.srt};if(o.ck){const c=S.ck||={d:{},f:[],n:[]};for(const[k,v]of Object.entries(o.ck.d||{}))if(+v>(c.d[k]||0))c.d[k]=+v;for(const k of['f','n'])c[k]=[...new Set([...c[k],...(o.ck[k]||[])])]}S.g=S.g||o.g;VB.join(o.vb);calm();for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.pid=S.pid||o.pid;S.rm=S.rm||o.rm;if(o.pg){const g=S.pg||={};for(const k of['rec','win'])for(const[x,v]of Object.entries(o.pg[k]||{}))if(+v>(g[k]?.[x]||0))(g[k]||={})[x]=+v;if(o.pg.esc){const M=e=>e?.r||(e?.n?{room1:{t:e.t,n:e.n,z:e.z}}:{}),a=g.esc||={},A=a.r=M(a),B=M(o.pg.esc);for(const k in B){const q=A[k]||={},b=B[k];q.n=Math.max(q.n||0,b.n||0);q.z=q.z||b.z;if(b.t&&(!q.t||b.t<q.t))q.t=b.t}a.n=Math.max(a.n||0,o.pg.esc.n||0);a.z=a.z||o.pg.esc.z}g.art||=o.pg.art}for(const k of['fx','d3'])S[k]=Math.max(S[k]||0,o[k]||0);S.ac={...o.ac,...S.ac};S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
+  for(const l of o.ls||[]){const i=(S.ls||[]).findIndex(x=>x.i===l.i);if((S.lx||[]).includes(l.i))continue;if(i<0)S.ls=[...(S.ls||[]),l].sort((a,b)=>a.i-b.i);else if((l.t||0)>(S.ls[i].t||0))S.ls[i]=l}S.td={...o.td,...S.td};S.srt={...o.srt,...S.srt};if(o.ck){const c=S.ck||={d:{},f:[],n:[]};for(const[k,v]of Object.entries(o.ck.d||{}))if(+v>(c.d[k]||0))c.d[k]=+v;for(const k of['f','n'])c[k]=[...new Set([...c[k],...(o.ck[k]||[])])]}S.g=S.g||o.g;VB.join(o.vb);KR.join(o);calm();for(const[k,v]of Object.entries(o.days||{}))S.days[k]=Math.max(S.days[k]||0,+v||0);S.rem=S.rem||o.rem;S.rc=S.rc||o.rc;S.goal={...o.goal,...S.goal};S.lk=S.lk||o.lk;S.duels={...o.duels,...S.duels};S.pid=S.pid||o.pid;S.rm=S.rm||o.rm;if(o.pg){const g=S.pg||={};for(const k of['rec','win'])for(const[x,v]of Object.entries(o.pg[k]||{}))if(+v>(g[k]?.[x]||0))(g[k]||={})[x]=+v;if(o.pg.esc){const M=e=>e?.r||(e?.n?{room1:{t:e.t,n:e.n,z:e.z}}:{}),a=g.esc||={},A=a.r=M(a),B=M(o.pg.esc);for(const k in B){const q=A[k]||={},b=B[k];q.n=Math.max(q.n||0,b.n||0);q.z=q.z||b.z;if(b.t&&(!q.t||b.t<q.t))q.t=b.t}a.n=Math.max(a.n||0,o.pg.esc.n||0);a.z=a.z||o.pg.esc.z}g.art||=o.pg.art}for(const k of['fx','d3'])S[k]=Math.max(S[k]||0,o[k]||0);S.ac={...o.ac,...S.ac};S.xp=Math.max(S.xp,o.xp||0);S.les=Math.max(S.les||0,o.les||0);S.ep=Math.max(S.ep||0,o.ep||0);
   if(o.wk===week())S.wxp=S.wk===o.wk?Math.max(S.wxp,o.wxp||0):o.wxp,S.wk=o.wk;
   if((o.t||0)>S.t||!S.nick){S.nick=o.nick||S.nick;if((o.t||0)>S.t)S.unit=o.unit||S.unit}
 }
@@ -203,7 +203,9 @@ function find(tg,size=1,n=20){
   for(const x of r){if(out.length>=n)break;if(size===1||!out.some(o=>Math.abs(o.i-x.i)<size))out.push(x)}
   return out;
 }
-const cite=a=>`Сура «${Q[a.s-1][3]}», ${a.s}:${a.v}`;
+const cite=a=>`Сура «${Q[a.s-1][3].trim()}», ${a.s}:${a.v}`;
+const qSrc=()=>`<details><summary>Источник текста: Tanzil.net</summary><p class="mut">Текст: издание Комплекса имени короля Фахда (Медина), хафс от Асыма. Приложение показывает его без каких-либо изменений, цветом отмечаются только слова на экране. Текст сверен с <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project (tanzil.net)</a>, оттуда же перевод смыслов Эльмира Кулиева. Разметка слов: Quranic Arabic Corpus, возможны неточности.</p><p class="mut">3D-модели: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. Авторы фото указаны в карточках слов. Границы страниц и джузов: Tanzil.info, CC BY 3.0.</p></details>`;
+const krRow=()=>`<button class="krb" data-a="${S.kr?.p?'kgo':'tab'}" ${S.kr?.p?`data-i="${S.kr.i??0}"`:'data-t="quran"'}><span class="ar" lang="ar">الْقُرْآنُ الْكَرِيمُ</span><b>${S.kr?.p?'Продолжить чтение Корана':'Читать Коран'}</b><small>${h(KR.sub())}</small></button>`;
 const legend=()=>S.leg?'<div class="row"><button class="quiet" data-a="leg">Что значат цвета?</button></div>':`<div class="key"><span>Чёрное: новое</span><span class="s1">Синее: учу</span><span class="s2">Красное: знаю слабо</span><span class="s3">Зелёное: знаю</span><span class="rt">Пунктир: знаком корень</span><button class="quiet" data-a="leg">Понятно</button></div>`;
 // чтение: отдельная запись на каждый аят, номер файла = сура и аят
 const RC=[['Alafasy_128kbps','Мишари Рашид Аль-Афаси'],['Husary_128kbps','Махмуд Халиль Аль-Хусари'],['Husary_Muallim_128kbps','Аль-Хусари, учебное чтение'],['Minshawy_Murattal_128kbps','Мухаммад Сиддик Аль-Миншави'],['Abdul_Basit_Murattal_192kbps','Абдуль-Басит Абдус-Самад'],['Abdurrahmaan_As-Sudais_192kbps','Абдуррахман Ас-Судайс'],['MaherAlMuaiqly128kbps','Махир Аль-Муайкли'],['Ghamadi_40kbps','Саад Аль-Гамиди']];
@@ -211,23 +213,23 @@ const rc=()=>RC.find(x=>x[0]===S.rc)||RC[0],n3=n=>String(n).padStart(3,'0'),mp3=
 // страница claude.ai не проигрывает чужой звук, там кнопка открывает запись этого же аята рядом
 const AUD=!!window.Phone||!window.claude?.use;let au=null,auI=-1,auS='',toastT=0;
 const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4000)};
-const audMark=()=>document.querySelectorAll('button.au').forEach(b=>{b.dataset.st=+b.dataset.i===auI?auS:''});
-const audStop=()=>{auI=-1;auS='';auSeq=false;au?.pause();audMark()};
+const audMark=()=>{document.querySelectorAll('button.au').forEach(b=>{b.dataset.st=+b.dataset.i===auI?auS:''});KR.mark()};
+const audStop=()=>{auI=auPre=-1;auS='';auSeq=false;au?.pause();audMark()};
 // чтение Аль-Афаси лежит в телефоне целиком: каждая сура одним файлом, внутри отдельная запись на каждый аят
 const SNP=window.Phone?.audState?window.Phone:window.Reader||null,sndSt=()=>{try{return JSON.parse(SNP.audState())}catch{return{have:0}}};
-let sndIx=null,auSeq=false,auURL='';
+let sndIx=null,auSeq=false,auURL='',auPre=-1; // auPre: перед первым аятом суры читается басмала
 async function localSrc(a){if(!SNP||!SNP.audHas(a.s))return'';sndIx||=await(await fetch('data/aud.json')).json();const n=sndIx.s[a.s-1][2],o=n.slice(0,a.v-1).reduce((x,y)=>x+y,0);
   if(SNP.src)return SNP.src(a.s,o,n[a.v-1]);const x=await fetch(`q/${n3(a.s)}.bin?o=${o}&n=${n[a.v-1]}`);if(!x.ok)return'';const b=await x.arrayBuffer();if(b.byteLength!==n[a.v-1])return'';return URL.createObjectURL(new Blob([b],{type:'audio/ogg'}))}
 async function audPlay(i,home){const a=A[i];if(!a)return;try{speechSynthesis.cancel()}catch{}
   if(!au){au=new Audio();const mute=()=>au.src.startsWith('data:');if(!window.Phone){au.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';au.play().catch(()=>{})} // iPhone разрешает звук только прямо в момент нажатия
     au.addEventListener('playing',()=>{if(auI>=0&&!mute()){auS='on';audMark()}});au.addEventListener('waiting',()=>{if(auI>=0){auS='load';audMark()}});
-    au.addEventListener('ended',()=>{if(mute())return;const n=A[auI+1];if(auSeq&&n&&n.s===A[auI].s)return seqGo(n.i);audStop();seqMark()});
+    au.addEventListener('ended',()=>{if(mute())return;if(auSeq&&auPre>=0){const i=auPre;auPre=-1;return seqGo(i,1)}const n=A[auI+1];if(auSeq&&n&&(KR.reading()||n.s===A[auI].s))return seqGo(n.i);audStop();seqMark()});
     au.addEventListener('error',async()=>{if(auI<0||mute())return;const k=auI;if(!au.src.startsWith('blob:')&&SNP?.audHas(A[k].s)){toast('Нет сети. Читает Аль-Афаси, он есть в телефоне.');return audPlay(k,1)}audStop();seqMark();toast('Не удалось загрузить чтение. Проверь интернет.')})}
   au.pause();auI=i;auS='load';audMark();let u='';if(home||rc()===RC[0])try{u=await localSrc(a)}catch{}
   if(auI!==i){if(u)URL.revokeObjectURL(u);return}if(auURL)URL.revokeObjectURL(auURL);auURL=u;au.src=u||mp3(a);au.play().catch(e=>{if(e.name==='NotAllowedError'&&auI===i)audStop()})}
 // сура подряд, аят за аятом
 const seqMark=()=>{const b=$('#seq');if(b)b.textContent=auSeq&&auI>=0?'Остановить':'Слушать суру'};
-function seqGo(i){auSeq=true;if(V.s&&A[i].v>(V.sn||20)){V.sn=A[i].v+10;render()}audPlay(i);seqMark();const e=app.querySelector(`button.au[data-i="${i}"]`)?.closest('.ayah');if(e&&A[i].v>1)e.scrollIntoView({block:'center',behavior:'smooth'})}
+function seqGo(i,go2){auSeq=true;if(!go2&&A[i].v===1&&A[i].s!==1&&A[i].s!==9){auPre=i;if(KR.reading())KR.follow(i);audPlay(0);return seqMark()}auPre=-1;if(KR.reading()){audPlay(i);return KR.follow(i)}if(V.s&&A[i].v>(V.sn||20)){V.sn=A[i].v+10;render()}audPlay(i);seqMark();const e=app.querySelector(`button.au[data-i="${i}"]`)?.closest('.ayah');if(e&&A[i].v>1)e.scrollIntoView({block:'center',behavior:'smooth'})}
 const sndRow=()=>{if(!SNP)return'';const x=sndSt();return x.have>=114||!x.net?'':`<button class="rowbtn" data-a="sndget" data-snd><b>${x.load?'Чтение загружается: '+x.pct+'%':'Чтение Корана без интернета'}</b><span>${x.load?SNP.src?'Не закрывай приложение и не гаси экран':'Можно пользоваться приложением':x.err==='room'?'В телефоне мало места, нужно 370 МБ':x.err?'Загрузка прервалась. Нажми, чтобы продолжить':`Скачать весь Коран, ${Math.round((x.size||331e6)/1e6)} МБ. Лучше по Wi-Fi`}</span></button>`};
 if(SNP)window.__aud=()=>{for(const e of document.querySelectorAll('[data-snd]'))e.outerHTML=sndRow()||'<p data-snd>Чтение Аль-Афаси в телефоне, интернет больше не нужен.</p>'};
 const audBtn=a=>{const l=`Слушать аят ${a.s}:${a.v}, ${rc()[1]}`;return AUD?`<button class="au" data-a="aud" data-i="${a.i}" data-st="${auI===a.i?auS:''}" aria-label="${h(l)}"><i></i></button>`:`<a class="au" href="${mp3(a)}" target="_blank" rel="noopener" aria-label="${h(l)}"><i></i></a>`};
@@ -294,6 +296,8 @@ function qForm(r=Math.random,only,lite){
   const f=forms(w.a,t),i=r()*(lite?4:f.length)|0,p=t===3?IMP[i]:i;
   return{vb:w.a,q:`${w.r}`,h:`${TENSE[t]}: ${PRON[p]}`,good:f[i],o:pickO(f[i],[...f,...forms(w.a,t===0?1:0)],r),ar:1,why:`${PAR[p]} · ${f[i]}`};
 }
+const KR=window.Mushaf({h,A:()=>A,Q:()=>Q,S:()=>S,V:()=>V,qf:a=>qf(a),cite:a=>cite(a),ayahHtml:a=>ayahHtml(a),audBtn:a=>audBtn(a),AUD:!!window.Phone||!window.claude?.use,playing:()=>auPre>=0?-1:auI,busy:()=>auI>=0,stop:()=>{audStop();seqMark()},seq:i=>seqGo(i),
+  snd:()=>sndRow(),src:()=>qSrc(),rcBtn:()=>rcBtn(),render:()=>render(),save:()=>save(),tab:()=>V.tab,go:t=>go(t),run:()=>{run=null},sheet:t=>{sheet.innerHTML=t;sheet.hidden=false},hide:()=>{sheet.hidden=true},toast:t=>toast(t)});
 const VB=window.Verbs({h,shuf:a=>shuf(a),S:()=>S,forms:(v,t)=>forms(v,t),PRON,PAR,IMP,verbs:()=>verbW(),word:a=>byA(a),st:a=>sOf({a}),hasSound:()=>hasSound(),start:(q,o)=>start(q,o),day:()=>day(),save:()=>save(),xp:n=>xp(n),qf:a=>qf(a),cite:a=>cite(a),audBtn:a=>audBtn(a),ayah:(s,v)=>A.find(a=>a.s===s&&a.v===v),ayTok:(a,n)=>ayTok(a,n),plural:(...x)=>plural(...x)});
 function qWho(r=Math.random){const p=PHR[r()*PHR.length|0],w=WHO[r()*WHO.length|0];return{q:`«${p.r}»`,h:`Скажи ${w[0]}`,good:p.f[w[2]],o:pickO(p.f[w[2]],p.f,r),ar:1,why:`${w[1]}، ${p.f[w[2]]}`}}
 function qAyah(a,l,r){const w=BYL.get(l);return{w,ay:a,l,h:'Что значит выделенное слово?',good:w.r,o:pickO(w.r,(r?UNITS.flatMap(u=>u.w):WORDS).filter(x=>!!x.v===!!w.v&&!same(x,w)).map(x=>x.r),r)}}
@@ -375,7 +379,7 @@ const ordFb=q=>q.done?`<p class="ofb ${q.res?'y':'n'}"><b>${q.res===1?'Верн�
 const fams=()=>[...ROOT].map(([k,ws])=>[k,ws.filter((w,i)=>ws.findIndex(x=>x.a===w.a)===i&&w.k)]).filter(x=>x[1].length>2);
 function qRoot(k,ws){const rel=shuf(ws).slice(0,3),ks=[...k],odd=shuf(UNITS.flatMap(u=>u.w).filter(x=>x.k&&x.k!==k&&[...x.k].some(c=>!ks.includes(c))&&!ws.some(w=>w.a===x.a||same(w,x)))).map(x=>[[...x.k].filter(c=>ks.includes(c)).length+(sOf(x)?.5:0),x]).sort((a,b)=>b[0]-a[0]).slice(0,5);const x=shuf(odd)[0][1];
   return{fam:k,rel,oddr:x.r,h:'Кто здесь чужой?',q:'Три слова одного корня, четвёртое из другой семьи',good:x.a,o:shuf([...rel.map(w=>w.a),x.a]),ar:1}}
-const canSpell=w=>{const n=bare(w.a).length;return n>2&&n<9&&!/\s/.test(w.a.trim())};
+const canSpell=w=>{if(holy(w.a)||/رحمن|رحيم/.test(bare(w.a)))return false;const n=bare(w.a).length;return n>2&&n<9&&!/\s/.test(w.a.trim())};
 const qSpell=w=>({w,spell:1,got:[],ls:shuf([...bare(w.a.trim())])});
 /* ---------- «Мой аят»: короткий аят темы, который ученик в конце читает сам ---------- */
 const goalA=u=>{const g=GOAL[u?.id];return g?A.find(a=>a.s===g[0]&&a.v===g[1]):null};
@@ -725,11 +729,12 @@ lesson(){
   const POOL=['مِصْبَاح','لَيْلَة','نَجْم','فَجْر','مَسْجِد','قَصْر','بَحْر','نُور'].filter(a=>PIC[a]),hero=PIC['@'+u.id]||PIC[ws.find(w=>PIC[w.a])?.a]||PIC[POOL[Math.max(0,i)%POOL.length]];
   return`<section class="home">${hero?`<img src="${hero.f}" alt="">`:''}<div class="top"><span>Калям</span><span class="tb"><button data-a="search" aria-label="Поиск слова">${LENS}</button><button data-a="topics">Все темы</button></span></div>
   <div><p>${'123'.includes(u.b)?`Книга ${u.b}, тема ${u.n}`:u.s?'Сура намаза':'Тема'}</p><h2>${h(u.ru)}</h2><button class="go huge" data-a="lsn">Урок с учителем</button><button class="alt" data-a="lesson" ${ws.length?'':'disabled'}>${nx?'Самому: следующая тема':nw.length===ws.length?'Самому: начать тему':nw.length?'Самому: продолжить тему':'Самому: закрепить тему'}</button>${stack(ws)}${ws.length?`<p class="kn">${rest?`Осталось выучить: ${lf.length}`:'Все слова темы знакомы'}${sr>1?`. Дней подряд: ${sr}`:''}</p>`:''}</div></section>
-  ${S.les||S.xp?'':pickBook()}<div class="rows">${upRow(1)}${row('forms','Глаголы',VB.sub())}${ckRow()}${d+dk?row('due','Повторить слова',d?`${d+dk}`:`${dk}, все знакомые`):''}${row('open','Слова темы',`${ws.length+bookOf(u.id).length}`,`data-u="${u.id}"`)}</div>
+  ${krRow()}${S.les||S.xp?'':pickBook()}<div class="rows">${upRow(1)}${row('forms','Глаголы',VB.sub())}${ckRow()}${d+dk?row('due','Повторить слова',d?`${d+dk}`:`${dk}, все знакомые`):''}${row('open','Слова темы',`${ws.length+bookOf(u.id).length}`,`data-u="${u.id}"`)}</div>
   ${goalHtml(u)}${upLine()}`},
 quran(){
-  const m=V.m||'find';
-  let b=`<div class="row"><button data-a="m" data-m="find" aria-pressed="${m==='find'}">Аяты урока</button><button data-a="m" data-m="sura" aria-pressed="${m==='sura'}">Суры</button><button data-a="m" data-m="mine" aria-pressed="${m==='mine'}">Понятные</button></div>`;
+  if(!V.m)return KR.view();
+  const m=V.m;
+  let b=`<div class="row"><button data-a="kout">Назад</button></div><div class="row"><button data-a="m" data-m="find" aria-pressed="${m==='find'}">Аяты урока</button><button data-a="m" data-m="sura" aria-pressed="${m==='sura'}">Суры</button><button data-a="m" data-m="mine" aria-pressed="${m==='mine'}">Понятные</button></div>`;
   if(m==='mine'){const{open,near}=opened(),n=V.mn||10;
     const ga=Object.keys(S.goal||{}).map(k=>goalA({id:k})).filter(Boolean);for(const a of ga)if(open.includes(a))open.splice(open.indexOf(a),1);if(ga.length)b+=`<h2>Прочитаны самостоятельно: ${ga.length}</h2>`+ga.map(a=>ayahBlock(a)).join('');
     b+=`<h2>Знакомо каждое слово: ${open.length}</h2>`+(open.length?open.slice(0,n).map(a=>ayahBlock(a)).join('')+(open.length>n?'<div class="row"><button data-a="mmore">Показать ещё</button></div>':''):'<p>Первый такой аят появится, когда закрепишь все его слова. Быстрее всего через суры намаза.</p><div class="row"><button class="go" data-a="sura1" data-u="S-112">Начать с суры Аль-Ихляс</button></div>');
@@ -742,7 +747,7 @@ quran(){
     b+=`<div class="row"><button data-a="allsura">Все суры</button></div><h2>${s[0]}. ${h(s[3])} <span class="ar" lang="ar">${h(s[1])}</span></h2><p class="mut">Знакомо слов: ${Math.round(100*cov(as.flatMap(a=>a.l)))}%</p>${AUD?`<div class="row"><button class="go" id="seq" data-a="seq">${auSeq&&auI>=0?'Остановить':'Слушать суру'}</button>${rcBtn()}</div>${sndRow()}`:''}${legend()}`+as.slice(0,n).map(a=>ayahBlock(a)).join('')+(as.length>n?'<div class="row"><button data-a="sn">Дальше</button></div>':'');
   }else{const l=Q.map(s=>({s,c:cov(s.f)}));if(V.o!=='num')l.sort((a,b)=>b.c-a.c||a.s.f.length-b.s.f.length);
     b+=`<div class="row"><button data-a="o" data-o="cov" aria-pressed="${V.o!=='num'}">Сначала знакомые</button><button data-a="o" data-o="num" aria-pressed="${V.o==='num'}">По порядку</button></div>${sndRow()}<div class="list">${l.map(({s,c})=>`<button class="item" data-a="sura" data-s="${s[0]}"><b><span>${s[0]}. ${h(s[3])}</span><span class="ar" lang="ar">${h(s[1])}</span></b><div class="stack" title="Знакомо ${Math.round(c*100)}% слов"><i class="b3" style="width:${c*100}%"></i></div></button>`).join('')}</div>`}
-  return b+`<details><summary>Источник текста: Tanzil.net</summary><p class="mut">Текст: издание Комплекса имени короля Фахда (Медина), хафс от Асыма. Приложение показывает его без каких-либо изменений, цветом отмечаются только слова на экране. Текст сверен с <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project (tanzil.net)</a>, оттуда же перевод смыслов Эльмира Кулиева. Разметка слов: Quranic Arabic Corpus, возможны неточности.</p><p class="mut">3D-модели: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0. Авторы фото указаны в карточках слов.</p></details>`},
+  return b+qSrc()},
 forms(){const k=V.k||0,wh=WHO[k];
   return VB.page(V,`<div class="row">${WHO.map((w,i)=>`<button data-a="k" data-k="${i}" aria-pressed="${i===k}">${w[0]}</button>`).join('')}</div>${wh[1][0]==='ي'?`<p>Обращение: <span class="ar" style="font-size:24px" lang="ar">${wh[1]}</span></p>`:''}
   <table>${PHR.map(x=>`<tr><td>${x.r}</td><td class="ar" lang="ar">${x.f[wh[2]]}</td></tr>`).join('')}</table><div class="row"><button class="go" data-a="wq">Тренировать обращение</button></div>`)},
@@ -757,7 +762,7 @@ me(){return`
   <h2>Мой прогресс</h2><div class="nums"><div><div class="num s3">${count(3)}</div>знаю</div><div><div class="num s1">${count(1)+count(2)}</div>учу</div><div><div class="num">${covered().toFixed(1).replace('.',',')}%</div>слов Корана</div></div>
   ${insRow()}<details open><summary>Настройки</summary><button class="rowbtn" data-a="ruall"><b>Перевод под фото: ${S.ru?'сразу':'по кнопке'}</b><span>Нажми, чтобы изменить</span></button>${remRow()}${sndRow()}${upRow()}<details><summary>Перенести на другое устройство</summary><label for="bak">Копия прогресса</label><textarea id="bak" rows="3" placeholder="Нажми «Показать мою копию» или вставь сюда сохранённую"></textarea><div class="row"><button data-a="bakget">Показать мою копию</button><button data-a="bakset">Загрузить вставленную</button></div><p id="msg2" aria-live="polite"></p></details></details>`}
 };
-function head(){document.body.classList.toggle('on',!!run);document.body.dataset.tab=V.tab;document.body.classList.toggle('cht',!run&&V.tab==='class'&&!!V.ch&&!!S.rm&&!GM.cd&&!GM.end);if(V.tab==='lesson'&&(V.u||V.all||V.lv))document.body.dataset.sub=V.u||V.lv?'u':'a';else delete document.body.dataset.sub;
+function head(){document.body.classList.toggle('on',!!run);document.body.dataset.tab=V.tab;document.body.classList.toggle('krd',!run&&V.tab==='quran'&&KR.reading()&&!V.m);document.body.classList.toggle('cht',!run&&V.tab==='class'&&!!V.ch&&!!S.rm&&!GM.cd&&!GM.end);if(V.tab==='lesson'&&(V.u||V.all||V.lv))document.body.dataset.sub=V.u||V.lv?'u':'a';else delete document.body.dataset.sub;
   $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" ${V.tab===t[0]||V.tab==='forms'&&t[0]==='lesson'?'aria-current="page"':''}>${t[1]}</button>`).join('');frBadge()}
 function render(){if(!Q.length)return;head();app.innerHTML=run?.story?storyHtml():run?.sort?(run.all?ckHtml():sortHtml()):run?.gm||run?.pt?'<section class="gm" id="gm"></section>':run?question():VIEW[V.tab]();window.Obj3D?.mount(app.querySelector('.obj'));if(run?.pt)Party.open($('#gm'),pctx);if(run?.gm){const[G,d]=GA[run.gm]();G.open($('#gm'),gctx,d)}
   for(const id in draft){const e=document.getElementById(id);if(e&&!e.value)e.value=draft[id]}if($('#chat')){chFit();chGrow($('#cht')||{style:{}});chEnd()}}
@@ -942,7 +947,7 @@ const heroOf=u=>PIC['@'+u.id]||PIC[wordsOf(u.id).find(w=>PIC[w.a])?.a]||PIC[['م
 function lsnHome(L){const u=unit(L.u),W=lsnW(L).map(x=>x.w),[a,b]=lsnNum(L),d=due().length+dueK().length,hero=heroOf(u),row=(k,t,s,x='')=>`<button class="rowbtn" data-a="${k}" ${x}><b>${t}</b><span>${s}</span></button>`;
   return`<section class="home">${hero?`<img src="${hero.f}" alt="">`:''}<div class="top"><span>Калям</span><span class="tb"><button data-a="search" aria-label="Поиск слова">${LENS}</button><button data-a="topics">Все темы</button></span></div>
   <div><p>${h(uName(u)==='Тема'||!uName(u).endsWith(lsnT(L))?uName(u):uName(u).slice(0,-lsnT(L).length).replace(/[.\s]+$/,''))}</p><h2>${h(lsnT(L))}</h2><button class="go huge" data-a="lsn">${a===b?'Урок готов':a?'Продолжить урок':'Начать урок'}</button><div class="stack"><i class="b3" style="width:${100*a/b}%"></i></div><p class="kn">Готово: ${a} из ${b}${whenL(L)?`. ${whenL(L)}`:''}</p></div></section>
-  <div class="rows">${upRow(1)}${row('forms','Глаголы',VB.sub())}${ckRow()}${d?row('due','Повторить слова',d):''}${row('open','Слова и диалог темы',`${wordsOf(u.id).length+bookOf(u.id).length}`,`data-u="${u.id}"`)}${row('lesson','Заниматься без учителя',`Тренировка по теме «${h(unit(S.unit).ru)}»`)}</div>${goalHtml(unit(S.unit))}${upLine()}`}
+  ${krRow()}<div class="rows">${upRow(1)}${row('forms','Глаголы',VB.sub())}${ckRow()}${d?row('due','Повторить слова',d):''}${row('open','Слова и диалог темы',`${wordsOf(u.id).length+bookOf(u.id).length}`,`data-u="${u.id}"`)}${row('lesson','Заниматься без учителя',`Тренировка по теме «${h(unit(S.unit).ru)}»`)}</div>${goalHtml(unit(S.unit))}${upLine()}`}
 const lsnView=()=>{if(V.lv==='form')return LV.form();const L=lsnL();if(!L){V.lv=null;return VIEW.lesson()}return LV[V.lv]?LV[V.lv](L):LV.main(L)};
 const lsnForm=(L,u,n)=>{V.lf=L?{i:L.i,u:L.u,n:L.n,d:L.d,c:L.c,x:L.x,q:L.q}:{u:u||(/^[123]-/.test(S.unit)?S.unit:'2-1'),n:n||'',d:day(new Date(Date.now()+DAY)),c:5,x:'',q:''};V.lv='form'};
 const reL=()=>{const y=scrollY;render();scrollTo(0,y)};
@@ -999,7 +1004,7 @@ remind:remSheet,rt:d=>{V.rt=d.t;remSheet()},remgo:()=>{S.rem=$('#rtime').value||
 remics:async()=>{const t=$('#rtime').value||'20:00',m=$('#rmsg');try{if(dl)await dl.save({filename:'arabic.ics',data:ics(t)});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(t)],{type:'text/calendar'}));a.download='arabic.ics';a.click()}S.rem=t;save();m.textContent='Открой скачанный файл и нажми «Добавить». Тогда телефон начнёт напоминать.'}catch{m.textContent='Файл не сохранился. Попробуй Google Календарь.'}},
 pickb:d=>{S.unit=d.u;save();render()},
 tile:d=>{const q=run.qs[run.i];if(q.done||q.got.includes(+d.i))return;q.got.push(+d.i);if(q.got.length<q.ls.length)return render();q.res=ordOk(q,q.got.map(i=>q.ls[i]).join(' '));answer(!!q.res)},tback:d=>{const q=run.qs[run.i];if(q.done||!+d.n)return;q.got.splice(+d.n,1);render()},untile:()=>{const q=run.qs[run.i];if(q.done||q.got.length<2)return;q.got.pop();render()},
-tab:d=>{V.gs=V.ch=null;if(d.t===V.tab&&!run){V.u=V.s=V.all=V.lv=V.lt=V.li=null;V.fq='';go(d.t)}else{const same=location.hash.slice(1)===d.t;location.hash=d.t;if(same)go(d.t)}},home:()=>go(V.tab),totopic:d=>{V.lv=V.lt=V.li=null;V.u=d.u;go('lesson')},quit:()=>{if(run?.room)return rmQuit();if(run?.gm){Vyaz.pause();save()}go(V.tab)},
+kout:()=>{V.m=V.s=null;render();scrollTo(0,0)},tab:d=>{V.gs=V.ch=null;V.kp=V.m=null;if(d.t===V.tab&&!run){V.u=V.s=V.all=V.lv=V.lt=V.li=null;V.fq='';go(d.t)}else{const same=location.hash.slice(1)===d.t;location.hash=d.t;if(same)go(d.t)}},home:()=>go(V.tab),totopic:d=>{V.lv=V.lt=V.li=null;V.u=d.u;go('lesson')},quit:()=>{if(run?.room)return rmQuit();if(run?.gm){Vyaz.pause();save()}go(V.tab)},
 lesson:()=>lesson(),goal:goalRun,due:()=>start(shuf([...shuf(due()).slice(0,16),...shuf(dueK()).slice(0,8)]).slice(0,20).map(w=>qHard(w,Math.random()<.5)),{title:'Повторение'}),
 book:d=>{V.bk=d.b;render()},
 open:d=>{V.u=d.u;render();scrollTo(0,0)},back:()=>{if(!lsnUp()){V.u=null;render()}},topics:()=>{V.all=1;render();scrollTo(0,0)},search:()=>{V.u=V.lv=V.lt=V.li=null;V.all=1;V.fq='';go('lesson');$('#fq')?.focus()},fclr:()=>{V.fq='';V.fn=0;$('#fq').value='';reFind();$('#fq').focus()},fmore:()=>{V.fn=(V.fn||30)+30;reFind()},lem:d=>card(BYL.get(+d.l),+d.l),
@@ -1015,7 +1020,9 @@ sort:()=>{const u=unit(V.u);sortRun(u,0,left(wordsOf(u.id)))},stap:d=>{const a=r
 mark:d=>{const w=byA(d.w),s=+d.s,c=sOf(w);setS(w,s===3?c===3?0:3:c===1||c===2?0:1);snd('flip');for(const e of document.querySelectorAll('.mk'))if(e.dataset.m===w.a){const r=e.closest('.w');if(r)r.querySelector('.ar').className='ar s'+sOf(w);else sheet.querySelector('.big.ar').className='big ar s'+sOf(w);e.outerHTML=mk(w,e.classList.contains('lg'))}},
 showru:()=>{run.qs[run.i].ru=1;render()},ruall:()=>{S.ru=S.ru?0:1;save();render()},word:d=>card(byA(d.w)),speak:d=>listen(byA(d.w)),
 addl:d=>{const r=val('newru').trim(),l=+d.l;if(!r){toast('Сначала впиши перевод.');return $('#newru').focus()}delete draft.newru;const m={a:LEM[l][0],r,u:'my',l:[l],k:LEM[l][1]};if(byA(m.a))m.a+=' ';S.my.push(m);index();setS(m,1);card(m,l);if(!run)render()},
-add:()=>{const n=addWords(val('add'),V.u);if(n)delete draft.add;render();$('#msg').textContent=n?`Добавлено слов: ${n}`:'Не нашёл новых слов. Проверь формат: арабское слово, тире, перевод.'},
+add:()=>{const L=val('add').split('\n').map(x=>x.trim()).filter(Boolean),re=/^([\u0600-\u06ff\s]+?)\s*[-–—=:;,\t]\s*(.+)$/,no=L.filter(x=>!re.test(x)),has=L.map(x=>re.exec(x)?.[1].normalize('NFC')).filter(a=>a&&byA(a)),n=addWords(val('add'),V.u),m=$('#add');
+  // непонятые строки остаются в поле, чтобы их можно было поправить
+  if(no.length)draft.add=no.join('\n');else delete draft.add;V.own=V.u;render();if(m&&$('#add'))$('#add').value=no.join('\n');$('#msg').textContent=[n?`Добавлено слов: ${n}.`:'',has.length?`Уже есть: ${has.join('، ')}.`:'',no.length||!L.length?'Пиши так: арабское слово, тире, перевод.':''].filter(Boolean).join(' ');$('#msg').scrollIntoView({block:'center'})},
 copymy:(d,b)=>copy(S.my.filter(m=>m.u===V.u).map(m=>`${m.a.trim()} - ${m.r}`).join('\n'),b),
 tr:d=>{V.tr={...V.tr,[d.i]:!V.tr?.[d.i]};render()},work:d=>work(A[+d.i]),m:d=>{V.m=d.m;V.s=null;render()},more:()=>{V.n=(V.n||12)+12;render()},
 sura:d=>{V.s=+d.s;V.sn=20;render();scrollTo(0,0)},allsura:()=>{V.s=null;render()},sn:()=>{V.sn+=30;render()},o:d=>{V.o=d.o;render()},
@@ -1029,6 +1036,7 @@ nick:()=>{S.nick=val('nick').trim();save();render()},say:d=>say(d.t),close:shut,
 bakget:()=>{$('#bak').value=JSON.stringify(S);$('#bak').select()},
 bakset:()=>{let m='Прогресс загружен.';try{const o=JSON.parse(val('bak'));if(!o.w||!Array.isArray(o.my))throw 0;merge(o);index();save();delete draft.bak;render()}catch{m='Не похоже на резервную копию.'}$('#msg2').textContent=m}
 };
+Object.assign(ACT,KR.act);
 for(const e of[app,sheet])e.addEventListener('click',()=>{}); // без этого iPhone не замечает нажатий на слова и на фон
 document.addEventListener('click',e=>{
   if(e.target===sheet)return shut();
