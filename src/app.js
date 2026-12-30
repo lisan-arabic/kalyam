@@ -92,10 +92,13 @@ const TKN=/[\u0621-\u063a\u0641-\u0652\u0670\u0671]+/g,nf=s=>bare(s).replace(/[�
 // служебные слова и обращения в список новых не попадают
 const SKIP=new Set('يا ما ماذا لماذا هل من مَن في عن علي الي لا لم لن نعم هو هي هم انا انت نحن انتم هذا هذه ذلك تلك هنا هناك اين كيف متي كم ان انه اني لكن او ام ثم قد مع كان كانت الله لله اللهم لي لك له لها عليكم السلام وعليكم معي معك فيه فيها اي الذي التي ايضا الان'.split(' ').map(nf));
 // по форме из диалога находим слово темы: начальная форма, множественное число, формы глагола, приставки и окончания
+// буквы одинаковые, а огласовки разные: جَدِّي «мой дедушка» и جِدِي «найди» это разные слова
+const vow=s=>{const o=[];for(const c of s.normalize('NFC')){if(/[\u0621-\u063a\u0641-\u064a\u0671]/.test(c))o.push([c,'']);else if(o.length&&/[\u064b-\u0652]/.test(c))o[o.length-1][1]+=c}return o};
+const pickF=(t,n,l)=>{if(!l)return null;t=t.normalize('NFC');const a=vow(t).slice(n),V=/[\u064e-\u0650\u0652]/,ok=(f,w)=>{const b=vow(f),im=(w.v||VERB[w.a])&&/[\u0621-\u064a]\u0652$/.test(t)&&a.length===b.length?a.length-2:99;for(let i=0;i<b.length-1&&i<a.length-1&&i<im;i++){const x=a[i][1],y=b[i][1];if(!x||!y||/[اىآ]/.test(a[i][0]+b[i][0])&&i)continue;const u=V.exec(x)?.[0],v=V.exec(y)?.[0];if(u&&v&&u!==v&&!(i===0&&/[اٱ]/.test(a[0][0]+b[0][0])))return 0;if(/\u0651/.test(x)!==/\u0651/.test(y)&&!(i===0&&n))return 0}return 1};return(l.find(([f,w])=>ok(f,w))||[])[1]||null};
 function known(t){
-  if(!FM){FM=new Map();const add=(f,w)=>{const k=nf(f);if(k&&!FM.has(k))FM.set(k,w)};for(const w of WORDS){add(w.a,w);if(w.p)w.p.split(/[،,/]/).forEach(p=>add(p.trim(),w))}for(const w of WORDS)if(w.n)add(w.n,w);for(const w of WORDS)if(VERB[w.a])for(const fs of VERB[w.a])for(const f of fs)add(f,w)}
+  if(!FM){FM=new Map();const add=(f,w)=>{const k=nf(f);if(!k)return;const l=FM.get(k);if(!l)FM.set(k,[[f,w]]);else if(!l.some(x=>x[0]===f&&x[1]===w))l.push([f,w])};for(const w of WORDS){add(w.a,w);if(w.p)w.p.split(/[،,/]/).forEach(p=>add(p.trim(),w))}for(const w of WORDS)if(w.n)add(w.n,w);for(const[a,...f]of[['أَب','أَبِي','أَبُو','أَبَا','أَبُوهُ','أَبَاهُ','أَبُوكَ','أَبِيهِ'],['أَخ','أَخِي','أَخُو','أَخَا','أَخُوهُ','أَخَاهُ','أَخُوكَ','أَخِيهِ']])if(byA(a))f.forEach(x=>add(x,byA(a)));for(const w of WORDS)if(VERB[w.a])for(const fs of VERB[w.a])for(const f of fs)add(f,w)}
   const x=nf(t),P=['','ال','و','ف','ب','ل','س','وال','بال','فال','كال','لل','وس','ول'],E=['','ه','ها','هم','هما','ك','كم','ي','نا','ني','ا'];
-  for(const p of P){if(!x.startsWith(p))continue;const y=x.slice(p.length);for(const e of E){if(e&&!y.endsWith(e))continue;const z=e?y.slice(0,-e.length):y;if((p||e)&&z.length<3)continue;const w=FM.get(z)||z.endsWith('ت')&&FM.get(z.slice(0,-1)+'ة')||!e&&z.endsWith('ة')&&z.length>3&&FM.get(z.slice(0,-1));if(w)return w}}
+  for(const p of P){if(!x.startsWith(p))continue;const y=x.slice(p.length);for(const e of E){if(e&&!y.endsWith(e))continue;const z=e?y.slice(0,-e.length):y;if((p||e)&&z.length<3)continue;const w=pickF(t,p.length,FM.get(z))||z.endsWith('ت')&&pickF(t,p.length,FM.get(z.slice(0,-1)+'ة'))||!e&&z.endsWith('ة')&&z.length>3&&pickF(t,p.length,FM.get(z.slice(0,-1)));if(w)return w}}
   return null}
 // убрать «ال» и окончание, чтобы осталась форма для словаря
 const lemma=t=>{let x=t.normalize('NFC');const m=/^[وفب]?[\u064b-\u0652]*[اٱ][\u064b-\u0652]*ل[\u064b-\u0652]*(?=[\u0621-\u064a]{1}[\u064b-\u0652]*[\u0621-\u064a])/.exec(x);if(m&&bare(x).length>4)x=x.slice(m[0].length).replace(/^(.)([\u064b-\u0650\u0652]?)\u0651([\u064b-\u0650\u0652]?)/,'$1$2$3');return x.replace(/[\u064b-\u0650\u0652]+$/,'').replace(/([\u064b\u064c\u064d])?ا$/,(z,q)=>q?'':z)};
@@ -110,11 +113,17 @@ const srcs=()=>[...(S.dl||[]).filter(d=>d.u===S.unit).map(srcD),...Array.from({l
 const hl=(a,f,g)=>a.split(' ').map(t=>t===f||!a.split(' ').includes(f)&&t.includes(f)?(g?'……':`<mark>${h(t)}</mark>`):g?t:h(t)).join(' ');
 const words5=n=>n%10===1&&n%100!==11?'слово':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'слова':'слов';
 const lnCard=x=>({w:x.w,card:1,ln:hl(x.a,x.f),lr:x.r});
-function lnGap(x,all){const o=[x.f],no=new Set([nf(x.f)]);for(const y of shuf([...all.filter(z=>z!==x).map(z=>z.f),...shuf(WORDS).slice(0,8).map(w=>w.a)]))if(o.length<4&&!no.has(nf(y)))no.add(nf(y)),o.push(y);return{w:x.w,q:x.r||x.w.r,h:'Вставь слово в диалог',gap:hl(x.a,x.f,1),good:x.f,o:shuf(o),ar:1,why:x.a}}
+// слова, к которым «ال» и окончания имён не ставят
+const NOTN=new Set('بعد قبل كل لكن ولكن كما بكم عند بين امام خلف وراء فوق تحت ايضا الان اذن اذا حول دون سوي غير مثل حيث لان جدا فقط بعض نفس نعم معا الا لما كما لماذا هكذا عندما بينما'.split(' '));
+// пропуск в диалоге: варианты в той же форме, что и нужное слово; строки о вере не трогаем
+function lnGap(x,all){if(holy(x.a))return null;const cl=t=>t.replace(/^[^\u0621-\u0671]+|[.،؟؛:!»«"()\s]+$/g,''),f=cl(x.f),sh=shape(f,x.w),o=[f],no=new Set([nf(f),...toks(x.a).map(nf)]),add=y=>{y=y&&cl(y);if(y&&o.length<4&&!no.has(nf(y))){no.add(nf(y));o.push(y)}},V=!!VERB[x.w.a],clean=w=>{const k=nf(w.a).replace(/\u0670/g,'');return!SHY.test(k)&&!minor(w.a)&&!NOTN.has(k)&&!holy(w.a)},L=shuf(all.filter(z=>z.w!==x.w&&!same(z.w,x.w)&&clean(z.w)&&!holy(z.f))),W=shuf([...(unit(x.w.u)?.w||[]),...bookOf(x.w.u),...shuf(WORDS).slice(0,60)]).filter(w=>w!==x.w&&!same(w,x.w)&&clean(w));
+  if(sh)for(const w of[...L.map(z=>z.w),...W]){if(o.length>3)break;add(recast(sh,f,w))}
+  if(o.length<4&&!sh&&!VERB[x.w.a]&&!minor(f))for(const z of L)if(!VERB[z.w.a]&&!minor(z.f)&&tail(cl(z.f))===tail(f)&&/^ال/.test(nf(z.f))===/^ال/.test(nf(f))&&!shape(cl(z.f),z.w)?.p)add(z.f);
+  if(o.length<4)return null;return{w:x.w,q:x.r||x.w.r,h:'Вставь слово в диалог',gap:x.a.split(' ').map(t=>cl(t)===f||t.includes(x.f)?t.replace(cl(t)===f?f:x.f,'……'):t).join(' '),good:f,o:shuf(o),ar:1,why:x.a}}
 // тренировка: по три слова, сначала знакомство в реплике, потом проверка, в конце весь диалог с пропусками
 function talk(k){const s=src(k);if(!s)return;const f=fresh(s).slice(0,6),nk=s.w.filter(x=>sOf(x.w)!==3),ws=f.length?f:shuf(nk.length?nk:s.w).slice(0,8),qs=[];if(!ws.length)return;
   for(let i=0;i<ws.length;i+=3){const g=ws.slice(i,i+3);if(f.length)qs.push(...g.map(lnCard));qs.push(...shuf(g).map(x=>qHard(x.w)))}
-  qs.push(...ws.filter(x=>x.a).map(x=>lnGap(x,s.w)),...shuf(ws).map(x=>canSpell(x.w)&&Math.random()<.5?qSpell(x.w):qHard(x.w,1)));start(qs,{title:s.t,...(s.ls?{ls:s.ls,lk:'learn'}:s.u?{back:s.u}:{})})}
+  qs.push(...ws.filter(x=>x.a).map(x=>lnGap(x,s.w)).filter(Boolean),...shuf(ws).map(x=>canSpell(x.w)&&Math.random()<.5?qSpell(x.w):qHard(x.w,1)));start(qs,{title:s.t,...(s.ls?{ls:s.ls,lk:'learn'}:s.u?{back:s.u}:{})})}
 const chips=s=>`<div class="chips">${s.w.map(x=>`<button data-a="word" data-w="${h(x.w.a)}"><span class="ar s${sOf(x.w)}" lang="ar">${h(x.w.a)}</span><small>${h(x.w.r)}</small></button>`).join('')}</div>`;
 const talkBtn=s=>{const n=fresh(s).length;return`<button class="${n?'go':''} wide" data-a="talk" data-k="${s.k}">${n?`Учить новые слова: ${n}`:'Повторить слова'}</button>`};
 const talkRow=()=>{const s=srcs().find(x=>fresh(x).length);if(!s)return'';const n=fresh(s).length;return`<button class="rowbtn hot" data-a="talk" data-k="${s.k}"><b>Новых слов из диалога: ${n}</b><span>${h(s.t)}</span></button>`};
@@ -232,8 +241,11 @@ function ayahBlock(a,tg,extra=''){
   <div class="ayr">${audBtn(a)}<button class="quiet" data-a="act" data-i="${a.i}" aria-expanded="${m}">${h(cite(a))}${extra} ${m?'▴':'▾'}</button></div>${m?`<div class="row"><button data-a="tr" data-i="${a.i}">${V.tr?.[a.i]?'Скрыть перевод':'Перевод'}</button><button data-a="work" data-i="${a.i}">Учить аят</button>${rcBtn()}</div>`:''}</article>`;
 }
 // аят для слова: короткий и по возможности знакомый; not — уже показанный аят
+// у частиц берём аят, где слово стоит в чистом виде: لِمَ значит «почему», а не «что»
+const FN=new Set('ما من عن لا ان هم لو لم بل ام هل لن قد او ثم في اذ مع كل هو هي'.split(' ')),abj=t=>t.replace(/[^\u0621-\u063a\u0641-\u064a\u0671]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي');
+const pureT=(a,ls)=>{const t=a.x.split(/\s+/);return a.l.every((l,i)=>!ls.includes(l)||!FN.has(abj(LEM[l][0]))||abj(t[i]).replace(/^[وف](?=..)/,'')===abj(LEM[l][0]))};
 function ayOf(ls,not,su){
-  let c=[...new Set(ls.flatMap(l=>AT.get(l)||[]))].map(i=>A[i]).filter(a=>a!==not);if(su&&c.some(a=>a.s===su))c=c.filter(a=>a.s===su);if(!c.length)return not;
+  let c=[...new Set(ls.flatMap(l=>AT.get(l)||[]))].map(i=>A[i]).filter(a=>a!==not);{const p=c.filter(a=>pureT(a,ls));if(p.length)c=p}if(su&&c.some(a=>a.s===su))c=c.filter(a=>a.s===su);if(!c.length)return not;
   for(const m of[9,14,22])if(c.some(a=>a.l.length<=m&&a.l.length>2)){c=c.filter(a=>a.l.length<=m&&a.l.length>2);break}
   const v=a=>{const n=a.l.length;return cov(a.l)*8-Math.abs(n-8)*.5-(n>22?20:0)-(n<3?4:0)};
   return shuf(c.map(a=>[v(a),a]).sort((x,y)=>y[0]-x[0]).slice(0,4))[0][1];
@@ -305,14 +317,14 @@ function question(){
   if(q.fm){const v=VERB[q.w.a];return`<section class="play">${head}<h2>${h(q.w.r)}: было и есть</h2><table class="fm"><tr><th></th><th>Было</th><th>Есть</th></tr>${[0,1,2,3].map(i=>`<tr><td>${PRON[i]}</td><td class="ar" lang="ar">${h(v[0][i])}</td><td class="ar" lang="ar">${h(v[1][i])}</td></tr>`).join('')}</table><p>Будет: <span class="ar" style="font-size:24px" lang="ar">سَ</span> перед «есть».</p><div class="row end"><button class="go wide" data-a="next">Дальше</button></div></section>`}
   if(q.pr)return`<section class="play">${head}<h2>${q.pk==='o'?'Противоположные слова':'Похожие по смыслу'}</h2><div class="duo">${[q.w,q.to].map(w=>`<div><p class="big ar" lang="ar">${h(w.a)}</p><p>${h(w.r)}</p></div>`).join('')}</div><div class="row end"><button class="go wide" data-a="next">Дальше</button></div></section>`;
   if(q.none)return`<section class="play">${head}<p class="big ar" lang="ar">${h(q.w.a)}</p><h2 style="text-align:center">Этого слова в Коране нет</h2><p style="text-align:center;margin-inline:auto">Современное слово, запомни его для речи: ${h(q.w.r)}.</p><div class="row end"><button class="go wide" data-a="next">Дальше</button></div></section>`;
-  if(q.order)return`<section class="play">${head}<h2>Собери фразу</h2><p class="phr">${h(q.r)}</p><p class="phr ar built" lang="ar">${q.got.map(i=>h(q.ls[i])).join(' ')} <span aria-hidden="true">…</span></p><div class="letters words">${q.ls.map((c,i)=>`<button class="ar" data-a="tile" data-i="${i}" ${q.got.includes(i)?'disabled':''}>${h(c)}</button>`).join('')}</div><div class="row"><button data-a="untile" ${q.got.length>1?'':'disabled'}>Стереть</button><button data-a="skip">Не знаю</button></div><p id="fb" aria-live="polite"></p></section>`;
+  if(q.order){const full=q.got.length===q.ls.length;return`<section class="play">${head}<h2>Собери фразу</h2><p class="phr">${h(q.r)}</p><div class="built" dir="rtl" lang="ar">${q.got.map((i,n)=>`<button class="ar${q.done&&full&&q.res!==2?q.ls[i]===q.t[n]?' ok':' no':q.done&&full?' ok':''}" data-a="tback" data-n="${n}" ${n&&!q.done?'':'disabled'}>${h(q.ls[i])}</button>`).join('')}${full?'':'<i></i>'}</div>${q.done?'':`<div class="letters words">${q.ls.map((c,i)=>i===q.first?'':`<button class="ar${q.got.includes(i)?' used':''}" data-a="tile" data-i="${i}" ${q.got.includes(i)?'disabled aria-hidden="true"':''}>${h(c)}</button>`).join('')}</div><div class="row"><button data-a="untile" ${q.got.length>1?'':'disabled'}>Стереть</button><button data-a="skip">Не знаю</button></div>`}<div id="fb" aria-live="polite">${ordFb(q)}</div></section>`}
   if(q.spell)return`<section class="play">${head}${clr(q.w.a)?`<h2>Собери слово</h2><img class="qi sm" src="${PIC[q.w.a].f}" alt="">${ruBtn(q)}`:`<h2>Собери: ${h(q.w.r)}</h2>`}<p class="big ar" lang="ar">${h(q.got.map(i=>q.ls[i]).join('')||'…')}</p><div class="letters ${q.got.length||q.seen?'':'drop'}">${q.ls.map((c,i)=>`<button class="ar" data-a="letter" data-i="${i}" ${q.got.includes(i)?'disabled':''}>${h(c)}</button>`).join('')}</div><div class="row"><button data-a="unletter" ${q.got.length?'':'disabled'}>Стереть</button><button data-a="skip">Не знаю</button></div><p id="fb"></p></section>`;
   return`<section class="play">${head}<h2>${h(q.h)}</h2>${q.ay?`<div class="q${qf(q.ay)}" lang="ar">${ayahHtml(q.ay,q.tap?null:new Set([q.l]),q.tap)}</div><small>${h(cite(q.ay))}</small>`:q.ear?`<div class="row"><button class="sun" data-a="say" data-t="${h(q.ear)}">Прослушать ещё раз</button></div>`:q.img?`<img class="qi" src="${q.img}" alt="">${ruBtn(q)}`:q.gap?`<p class="phr ar" lang="ar">${h(q.gap)}</p><p class="phr">${h(q.q)}</p>`:!q.qa&&q.w&&q.q===q.w.r&&phQ(q)?`<img class="qi" src="${PIC[q.w.a].f}" alt="">${ruBtn(q)}`:`<p class="big ${q.qa?'ar':'ru'}${q.w&&sOf(q.w)===3&&!run.room?' s3':''}">${h(q.q)}</p>${q.sub?`<p class="phr">${h(q.sub)}</p>`:''}`}
   ${q.tap?'':`<div class="opts${q.long?' one':''}${q.ph?' phs':''}" style="margin-top:14px">${q.o.map((o,i)=>`<button data-a="ans" data-i="${i}" class="${q.ar?'ar':''}">${q.ph?`<img src="${PIC[q.ph[i]].f}" alt="${h(o)}"><span ${S.ru||q.ru?'':'hidden'}>${h(o)}</span>`:h(o)}</button>`).join('')}</div>${q.ph&&!S.ru&&!q.ru?'<button class="quiet kw" data-a="showru">Показать перевод</button>':''}`}<p id="fb" aria-live="polite"></p>${q.w&&sOf(q.w)<3&&!q.w.l0&&(run.les||run.bk||run.title==='Повторение')?'<button class="quiet kw" data-a="know">Знаю это слово, больше не показывать</button>':''}</section>`;
 }
 // неверный ответ вернётся через два вопроса; после второй ошибки сначала снова покажем слово
 function requeue(q){const n=(q.re||0)+1;if(run.room||run.check||n>3)return;
-  const c={...q,re:n,done:0};if(q.o)c.o=shuf(q.o);if(q.spell){c.got=[];c.seen=0;c.ls=shuf(q.ls)}if(q.order){c.got=[q.first];c.done=0}if(q.vt){c.x=c.y=null;if(q.pp){c.pp=shuf(q.pp);c.o=c.pp.map(p=>PRON[p])}else if(q.vt==='when')c.o=q.o}
+  const c={...q,re:n,done:0};if(q.o)c.o=shuf(q.o);if(q.spell){c.got=[];c.seen=0;c.ls=shuf(q.ls)}if(q.order){c.got=[q.first];c.done=c.res=0}if(q.vt){c.x=c.y=null;if(q.pp){c.pp=shuf(q.pp);c.o=c.pp.map(p=>PRON[p])}else if(q.vt==='when')c.o=q.o}
   const a=n>1?q.vt?[{vt:'card',t:q.t,g:[q.p],sk:1,re:n}]:q.w?[{w:q.w,card:1,re:n}]:q.vb?[{w:byA(q.vb),fm:1,re:n}]:[]:[];run.qs.splice(Math.min(run.i+3,run.qs.length),0,...a,c)}
 function answer(ok,el){
   const q=run.qs[run.i];if(q.done)return;q.done=1;run.combo=ok?(run.combo||0)+1:0;run.best=Math.max(run.best||0,run.combo);run.marks=(run.marks||'')+(ok?'■':'□');snd(ok?'ok':'no');if(ok&&run.combo>2){xp(Math.min(run.combo,10));const f=$('#fb');if(f){f.className='combo';f.textContent=run.combo+' подряд'}}
@@ -324,6 +336,8 @@ function answer(ok,el){
     if(q.tap&&!ok)app.querySelectorAll(`[data-l="${q.l}"]`).forEach(e=>e.classList.add('tg'));
   const r=run;
   if(q.vt==='sen'&&ok){const e=app.querySelector('.vs');if(e)e.textContent=q.why}if(ok&&q.gap){const e=app.querySelector('.phr.ar');if(e)e.textContent=q.why}
+  if(q.spell){const e=app.querySelector('.play .big.ar');if(e&&q.got.length===q.ls.length)e.style.color=`var(--${ok?'known':'weak'})`;app.querySelectorAll('[data-a=unletter],[data-a=skip]').forEach(b=>b.disabled=true);const f=$('#fb');if(ok&&!f.textContent){f.className='combo';f.textContent='Верно'}}
+  if(q.order){const f=run.combo>2?run.combo+' подряд':'';render();if(f){const e=$('.ofb b');if(e)e.textContent+='. '+f}return}
   if(q.fam){$('#fb').className='';$('#fb').innerHTML=`<b>${ok?'Верно.':'Чужое слово:'} <span class="ar" lang="ar">${h(q.good)}</span></b> ${h(q.oddr)}<br>Общий корень <span class="ar" lang="ar">${h([...q.fam].join(' '))}</span>:<br>${q.rel.map(w=>`<span class="ar fw" lang="ar">${h(w.a)}</span> ${h(w.r)}`).join('<br>')}<br><button class="go" data-a="next">Дальше</button>`;return}
   if(ok)setTimeout(()=>{if(run===r)next()},q.gap||q.pk||q.vt==='sen'?1600:q.why?1000:500);
   else if(r.limit)setTimeout(()=>{if(run===r)next()},1300);
@@ -351,7 +365,12 @@ const path=(w,ays,su)=>{
   return o;
 };
 // фраза из слов: первое слово уже стоит, чтобы порядок был один
-const qOrder=w=>{const f=FRAZ.get(w.a);if(!f)return null;const t=phr(f[1]).split(/\s+/);if(t.length<3||t.length>7||new Set(t).size<t.length)return null;const ls=shuf(t),first=ls.indexOf(t[0]);return{order:1,t,ls,first,got:[first],r:f[2],why:t.join(' ')}};
+const qOrder=w=>{const f=FRAZ.get(w.a);if(!f)return null;const a=phr(f[1]),t=a.split(/\s+/);if(t.length<3||t.length>7||new Set(t).size<t.length||holy(a))return null;let ls=shuf(t);if(ls.join()===t.join())ls=ls.reverse();const first=ls.indexOf(t[0]);return{order:1,t,ls,first,got:[first],r:f[2],k:f[3],why:a}};
+// части фразы после глагола в арабском можно менять местами: такой порядок тоже верный
+const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+const ordOk=(q,s)=>{if(s===q.t.join(' '))return 1;if(!q.k)return 0;let i=0;const c=q.k.map(n=>q.t.slice(i,i+=n).join(' '));return perm(c.slice(1)).some(p=>[c[0],...p].join(' ')===s)?2:0};
+// итог сборки: что вышло и где ошибка
+const ordFb=q=>q.done?`<p class="ofb ${q.res?'y':'n'}"><b>${q.res===1?'Верно':q.res?'Верно, так тоже можно. Чаще говорят так:':q.got.length<q.ls.length?'Вот вся фраза:':'Порядок другой. Правильно так:'}</b></p>${q.res===1?'':`<p class="phr ar" lang="ar">${h(q.why)}</p>`}<div class="row">${sayBtn(q.why)}<button class="go wide" data-a="next">Дальше</button></div>`:'';
 // три слова одного корня и одно чужое
 const fams=()=>[...ROOT].map(([k,ws])=>[k,ws.filter((w,i)=>ws.findIndex(x=>x.a===w.a)===i&&w.k)]).filter(x=>x[1].length>2);
 function qRoot(k,ws){const rel=shuf(ws).slice(0,3),ks=[...k],odd=shuf(UNITS.flatMap(u=>u.w).filter(x=>x.k&&x.k!==k&&[...x.k].some(c=>!ks.includes(c))&&!ws.some(w=>w.a===x.a||same(w,x)))).map(x=>[[...x.k].filter(c=>ks.includes(c)).length+(sOf(x)?.5:0),x]).sort((a,b)=>b[0]-a[0]).slice(0,5);const x=shuf(odd)[0][1];
@@ -440,7 +459,7 @@ function lesson(x,nf){
   // новые слова парами: познакомились с двумя, сразу проверили оба, потом следующие два
   const intro=w=>{const p=path(w,ays,u.s).filter(q=>!q.tap&&(q.card||!q.ay||q.ay.l.length<=22));return kind==='ayah'||Math.random()<.5?p:p.slice(0,1)};
   for(let i=0;i<nw.length;i+=2){const p=nw.slice(i,i+2);mid.push(...p.flatMap(intro),...shuf(p).map(w=>{const q=ask(w,kind);was.set(w,q.k);return q}))}
-  if(kind!=='fast'&&!x){const s=srcs().find(x=>fresh(x).some(y=>!nw.includes(y.w)));if(s){const g=fresh(s).filter(x=>!nw.includes(x.w)).slice(0,2);mid.push(...g.map(lnCard),...g.filter(x=>x.a).map(x=>lnGap(x,s.w)))}}
+  if(kind!=='fast'&&!x){const s=srcs().find(x=>fresh(x).some(y=>!nw.includes(y.w)));if(s){const g=fresh(s).filter(x=>!nw.includes(x.w)).slice(0,2);mid.push(...g.map(lnCard),...g.filter(x=>x.a).map(x=>lnGap(x,s.w)).filter(Boolean))}}
   const old=(nw.length?d.slice(0,4):base).map(w=>ask(w,kind)),second=(nw.length?nw:kind==='fast'?[]:base).map(w=>ask(w,kind,was.get(w)||'ru'));
   const say=kind==='talk'?[qWho(),...verbQ(base,2),qWho(),qWho()]:Math.random()<.5?verbQ(base,1):[qWho()];
   // раз в урок: собрать фразу из слова темы и узнать семью корня
@@ -979,7 +998,7 @@ phon:()=>{const t=$('#rtime').value||'20:00';V.rt=null;remTell();PH.remSet(t);if
 remind:remSheet,rt:d=>{V.rt=d.t;remSheet()},remgo:()=>{S.rem=$('#rtime').value||'20:00';save();$('#rmsg').textContent='Сохрани событие в открывшемся календаре: без этого напоминания не будет.'},
 remics:async()=>{const t=$('#rtime').value||'20:00',m=$('#rmsg');try{if(dl)await dl.save({filename:'arabic.ics',data:ics(t)});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(t)],{type:'text/calendar'}));a.download='arabic.ics';a.click()}S.rem=t;save();m.textContent='Открой скачанный файл и нажми «Добавить». Тогда телефон начнёт напоминать.'}catch{m.textContent='Файл не сохранился. Попробуй Google Календарь.'}},
 pickb:d=>{S.unit=d.u;save();render()},
-tile:d=>{const q=run.qs[run.i];if(q.done)return;q.got.push(+d.i);render();if(q.got.length===q.ls.length)answer(q.got.map(i=>q.ls[i]).join(' ')===q.t.join(' '))},untile:()=>{const q=run.qs[run.i];if(q.done||q.got.length<2)return;q.got.pop();render()},
+tile:d=>{const q=run.qs[run.i];if(q.done||q.got.includes(+d.i))return;q.got.push(+d.i);if(q.got.length<q.ls.length)return render();q.res=ordOk(q,q.got.map(i=>q.ls[i]).join(' '));answer(!!q.res)},tback:d=>{const q=run.qs[run.i];if(q.done||!+d.n)return;q.got.splice(+d.n,1);render()},untile:()=>{const q=run.qs[run.i];if(q.done||q.got.length<2)return;q.got.pop();render()},
 tab:d=>{V.gs=V.ch=null;if(d.t===V.tab&&!run){V.u=V.s=V.all=V.lv=V.lt=V.li=null;V.fq='';go(d.t)}else{const same=location.hash.slice(1)===d.t;location.hash=d.t;if(same)go(d.t)}},home:()=>go(V.tab),totopic:d=>{V.lv=V.lt=V.li=null;V.u=d.u;go('lesson')},quit:()=>{if(run?.room)return rmQuit();if(run?.gm){Vyaz.pause();save()}go(V.tab)},
 lesson:()=>lesson(),goal:goalRun,due:()=>start(shuf([...shuf(due()).slice(0,16),...shuf(dueK()).slice(0,8)]).slice(0,20).map(w=>qHard(w,Math.random()<.5)),{title:'Повторение'}),
 book:d=>{V.bk=d.b;render()},
