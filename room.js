@@ -7,14 +7,15 @@ const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
 const pack=(type,body)=>{const l=[];let n=body.length;do{let b=n%128;n=n/128|0;l.push(n?b|128:b)}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=type;o.set(l,1);o.set(body,1+l.length);return o};
 
 // одно соединение с одним сервером; само восстанавливается
-function link(url,topic,onMsg,onState){
+// topic: строка, список тем или null, если только отправляем; onPong: сервер ответил, значит, всё посланное раньше принял
+function link(url,topic,onMsg,onState,onPong){
   let ws,ping,wait=1000,again,dead=false,up=false,buf=new Uint8Array(0),seen=0;
   const set=v=>{if(up!==v){up=v;onState()}};
   const read=d=>{const j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);buf=j;
     for(;;){if(buf.length<2)return;let n=0,k=1,i=1,b;do{if(i>=buf.length)return;if(i>4)return ws.close();b=buf[i++];n+=(b&127)*k;k*=128}while(b&128);
       if(n>20000)return ws.close();if(buf.length<i+n)return;const t=buf[0],p=buf.slice(i,i+n);buf=buf.slice(i+n);
-      if(t>>4===2){if(p[1])return ws.close();wait=1000;ws.send(pack(0x82,new Uint8Array([0,1,...str(topic+'/+'),0])))}
-      else if(t>>4===9)set(true);
+      if(t>>4===2){if(p[1])return ws.close();wait=1000;if(!topic){set(true);continue}const me=ws;[].concat(topic).forEach((t,k)=>{const go=()=>{if(me===ws&&me.readyState===1)me.send(pack(0x82,new Uint8Array([0,k+1,...str(t+'/+'),0])))};k?setTimeout(go,k*150):go()})}
+      else if(t>>4===9)set(true);else if(t>>4===13)onPong?.();
       else if(t>>4===3){const l=p[0]<<8|p[1],at=2+l+((t>>1&3)?2:0);onMsg(td.decode(p.slice(2,2+l)),p.slice(at),!!(t&1))}}};
   const open=()=>{if(dead)return;buf=new Uint8Array(0);
     try{ws=new WebSocket(url,'mqtt')}catch{return retry()}
@@ -27,7 +28,7 @@ function link(url,topic,onMsg,onState){
   open();
   // телефон усыпил приложение: старое соединение могло умереть молча, проще открыть новое
   const wake=()=>{if(dead||Date.now()-seen<25000&&ws?.readyState===1)return;clearTimeout(again);clearInterval(ping);const old=ws;ws=null;try{old?.close()}catch{}wait=1000;set(false);open()};
-  return{wake,get up(){return up},send(t,data,k=0x31){if(up&&ws.readyState===1)ws.send(pack(k,new Uint8Array([...str(t),...data])))},
+  return{wake,ping(){if(up&&ws.readyState===1)ws.send(new Uint8Array([0xC0,0]))},get up(){return up},send(t,data,k=0x31){if(up&&ws.readyState===1)ws.send(pack(k,new Uint8Array([...str(t),...data])))},
     close(){dead=true;clearTimeout(again);clearInterval(ping);try{if(ws.readyState===1)ws.send(new Uint8Array([0xE0,0]));ws.close()}catch{}}};
 }
 
@@ -76,5 +77,6 @@ class Room{
   leave(){this.t?.gone();const t=this.t;this.t=null;setTimeout(()=>t?.close(),1500);clearTimeout(this.w);clearTimeout(this.h);this.gen++;this.peers=new Map();this.net=0}
   close(){clearTimeout(this.w);clearTimeout(this.h);this.t?.close();this.t=null;this.gen++;this.net=0;this.off=0}
 }
+Room.link=link;Room.hosts=()=>window.__mqtt||HOSTS;
 window.Room=Room;
 })();
