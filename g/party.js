@@ -36,11 +36,13 @@ function setupHtml(){const G=P.G,o=P.o,n=G.nomat?0:words(P.o).length,min=G.nomat
   return`<div class="pg"><div class="gt"><button data-x="quit">Назад</button><b></b><button data-x="rules">Правила</button></div>
   <h2>${G.t}</h2><p class="arh" lang="ar">${G.ar}</p>${seg('solo',[[1,'Одному'],[0,'С друзьями']],P.solo?1:0)}${P.solo||net?'':`<div class="gfm">${c.net.form()}</div>`}
   ${G.nomat?'':`<button class="rw" data-x="units"><span>Темы</span><b>${uline()}</b></button>
-  <p class="lb">Какие слова</p>${seg('w',WHAT,o.w)}<p class="nt ${n<min?'bad':''}" id="cnt">${n<min?`Подходящих слов ${n}, нужно хотя бы ${min}. Добавь тему.`:`Подходящих слов: ${n}`}</p>`}
+  <p class="lb">Какие слова</p>${seg('w',WHAT,o.w)}<p class="nt ${n<min?'bad':''}" id="cnt">${n<min?`Подходящих слов ${n}, нужно хотя бы ${min}. Добавь тему.`:padN?`Подходящих слов: ${n}, из них из соседних тем: ${padN}`:`Подходящих слов: ${n}`}</p>`}
   ${G.opts(o,seg,swi,P.solo)}
   <div class="bt" ${P.solo||net?'':'hidden'}>${P.solo?`<button class="go" data-x="solo" ${n<min?'disabled':''}>Играть</button>`:net?`<button class="go" data-x="make" ${n<min?'disabled':''}>Создать игру</button>`:''}</div></div>`}
 // материал: только слова выбранных тем
-const words=o=>P.G.fit(c.words(o.u,o.w),o);
+// мало подходящих слов в теме: добираем из соседних тем той же книги, чтобы игра всегда запускалась
+let padN=0;
+const words=o=>{const W=P.G.fit(c.words(o.u,o.w),o),nd=Math.max(P.G.words?.(o)||8,12);padN=0;if(W.length>=nd||(o.w||'all')!=='all')return W;const n=+(o.u[0].split('-')[1]||0),X=P.G.fit(c.near(o.u).filter(w=>!W.includes(w)),o).filter(w=>!W.includes(w)).sort((a,b)=>Math.abs((+(a.u||'').split('-')[1]||99)-n)-Math.abs((+(b.u||'').split('-')[1]||99)-n)).slice(0,nd-W.length);padN=X.length;return[...W,...X]};
 
 /* ---------- лобби ---------- */
 function make(){const o={...P.o},W=words(o);keep();P.G.prep?.(o);o.ws=c.mix(W,60).map(w=>c.ix(w));
