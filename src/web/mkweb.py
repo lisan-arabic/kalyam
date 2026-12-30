@@ -8,7 +8,7 @@ for f in glob.glob(A+'g/*.js'):shutil.copy(f,W+'g/')
 for f in glob.glob(A+'data/*.json'):
     if not f.endswith('aud.json'):shutil.copy(f,W+'data/')
 FAR=json.loads(open(A+'g/files.js').read().split('=',1)[1].rstrip(';\n'))
-for f in [f for f in glob.glob(A+'m/*/*') if os.path.basename(os.path.dirname(f)) not in FAR]:os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
+for f in glob.glob(A+'v/*.mp3')+[f for f in glob.glob(A+'m/*/*') if os.path.basename(os.path.dirname(f)) not in FAR]:os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
 P=json.load(open(A+'data/photos.json'));F=list(dict.fromkeys(p['f'] for p in P if p['f'].startswith('w/')));L=[]
 for n in range(0,len(F),16):
     S=Image.new('RGB',(2240,1840),'white');c=[]

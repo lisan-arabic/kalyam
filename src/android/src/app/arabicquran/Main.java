@@ -10,6 +10,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -25,6 +27,10 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Окно с приложением: все файлы лежат внутри APK, интернет не нужен. */
 public class Main extends Activity {
@@ -82,7 +88,7 @@ public class Main extends Activity {
             @Override public void onInit(int st) {
                 try {
                     if (st == TextToSpeech.SUCCESS && tts != null && tts.setLanguage(new Locale("ar")) >= TextToSpeech.LANG_AVAILABLE) {
-                        tts.setSpeechRate(0.8f); voice = true;
+                        tts.setSpeechRate(0.8f); tts.setOnUtteranceProgressListener(turn); voice = true;
                     }
                 } catch (RuntimeException e) { }
             }
@@ -144,6 +150,22 @@ public class Main extends Activity {
         } });
     } };
 
+    /** Какая строка диалога звучит сейчас: страница подсвечивает её. */
+    final UtteranceProgressListener turn = new UtteranceProgressListener() {
+        void send(String id, boolean end) {
+            if (id == null || !id.matches("k\\d+_\\d+_\\d+")) return;
+            final String[] p = id.substring(1).split("_");
+            if (end && Integer.parseInt(p[1]) + 1 < Integer.parseInt(p[2])) return;
+            final String i = end ? "-1" : p[1];
+            runOnUiThread(new Runnable() { @Override public void run() {
+                if (web != null) web.evaluateJavascript("window.__talk&&__talk(" + p[0] + "," + i + ")", null);
+            } });
+        }
+        @Override public void onStart(String id) { send(id, false); }
+        @Override public void onDone(String id) { send(id, true); }
+        @Override public void onError(String id) { send(id, true); }
+    };
+
     class Bridge {
         @JavascriptInterface public String audState() { return Sound.json(Main.this); }
         @JavascriptInterface public boolean audHas(int s) { return Sound.has(Main.this, s); }
@@ -182,6 +204,39 @@ public class Main extends Activity {
         @JavascriptInterface public boolean voice() { return voice; }
         @JavascriptInterface public void say(String t) {
             if (voice && t != null) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w");
+        }
+        /** Арабские голоса телефона: имя и нужен ли ему интернет. */
+        @JavascriptInterface public String voices() {
+            JSONArray a = new JSONArray();
+            try {
+                Set<Voice> all = voice ? tts.getVoices() : null;
+                if (all != null) for (Voice v : all) {
+                    if (v == null || v.getLocale() == null || !v.getLocale().getLanguage().startsWith("ar")) continue;
+                    if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    a.put(new JSONObject().put("n", v.getName()).put("net", v.isNetworkConnectionRequired()));
+                }
+            } catch (RuntimeException e) { } catch (JSONException e) { }
+            return a.toString();
+        }
+        /** Диалог: строки подряд, у каждой свой голос v и высота p. Пустой список останавливает чтение. */
+        @JavascriptInterface public void talk(String json, int id) {
+            if (!voice) return;
+            try {
+                JSONArray a = new JSONArray(json);
+                tts.stop();
+                if (a.length() == 0) return;
+                Map<String, Voice> by = new HashMap<String, Voice>();
+                Set<Voice> all = tts.getVoices();
+                if (all != null) for (Voice v : all) if (v != null) by.put(v.getName(), v);
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject x = a.getJSONObject(i);
+                    Voice v = by.get(x.optString("v"));
+                    if (v != null) tts.setVoice(v); else tts.setLanguage(new Locale("ar"));
+                    tts.setPitch((float) Math.max(.5, Math.min(2, x.optDouble("p", 1))));
+                    tts.speak(x.optString("t"), TextToSpeech.QUEUE_ADD, null, "k" + id + "_" + i + "_" + a.length());
+                }
+            } catch (RuntimeException e) { } catch (JSONException e) { }
+            finally { try { tts.setLanguage(new Locale("ar")); tts.setPitch(1f); } catch (RuntimeException e) { } }
         }
         @JavascriptInterface public void copy(final String t) {
             runOnUiThread(new Runnable() { @Override public void run() {

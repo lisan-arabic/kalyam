@@ -214,7 +214,7 @@ const rc=()=>RC.find(x=>x[0]===S.rc)||RC[0],n3=n=>String(n).padStart(3,'0'),mp3=
 const AUD=!!window.Phone||!window.claude?.use;let au=null,auI=-1,auS='',toastT=0;
 const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4000)};
 const audMark=()=>{document.querySelectorAll('button.au').forEach(b=>{b.dataset.st=+b.dataset.i===auI?auS:''});KR.mark()};
-const audStop=()=>{auI=auPre=-1;auS='';auSeq=false;au?.pause();audMark()};
+const audStop=()=>{auI=auPre=-1;auS='';auSeq=false;au?.pause();audMark();VO.stop()};
 // чтение Аль-Афаси лежит в телефоне целиком: каждая сура одним файлом, внутри отдельная запись на каждый аят
 const SNP=window.Phone?.audState?window.Phone:window.Reader||null,sndSt=()=>{try{return JSON.parse(SNP.audState())}catch{return{have:0}}};
 let sndIx=null,auSeq=false,auURL='',auPre=-1; // auPre: перед первым аятом суры читается басмала
@@ -257,6 +257,12 @@ function ayOf(ls,not,su){
 function snd(k){try{navigator.vibrate?.(k==='no'?60:k==='win'?[30,40,60]:12)}catch{}}
 const arVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))}catch{}};
 const hasSound=()=>!!(arVoice()||tts);
+// голоса героев: диалоги приложения записаны, свой текст читает телефон
+const VO=window.Voice({S:()=>S,phone:()=>hasSound(),tts:()=>tts,toast:t=>toast(t)});
+const canEar=L=>{const X=lsnX(L);return X.length>0&&(VO.can(X)||hasSound())};
+let voX=[];
+function voPlay(X,a,b){audStop();voX=X;VO.play(X,a,b,voMark)}
+function voMark(i){for(const b of document.querySelectorAll('[data-vj]'))b.setAttribute('aria-pressed',i>=0&&+b.dataset.vj===i);const n=$('#vnow'),l=$('#vall');if(n)n.innerHTML=i>=0&&VO.cast(voX)[i]?.n?`<span class="ar" lang="ar">${h(VO.cast(voX)[i].n)}</span>`:'';if(l)l.textContent=i>=0?'Стоп':'Слушать целиком'}
 function say(t){audStop();const v=arVoice();if(v){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.speak(u)}else tts?.speak(t,{language:'ar',rate:.8}).catch(()=>{})}
 try{speechSynthesis.getVoices()}catch{}
 const sayBtn=t=>hasSound()?`<button data-a="say" data-t="${h(t)}">Прослушать</button>`:'';
@@ -484,8 +490,9 @@ function lesson(x,nf){
 const BK=['ayah','talk','build','ear'],bookOf=id=>unit(id)?.x||[],bookNew=id=>{const n=bookOf(id).filter(w=>!sOf(w));return[...n.filter(w=>w.l?.length),...n.filter(w=>!w.l?.length)]};
 function story(n){const e=STORY[n];if(!e)return;run={story:1,n,i:0,ok:0,o:e.x.map(t=>t.o?shuf([0,1,2]):0),bad:[]};render();scrollTo(0,0)}
 function storyHtml(){const e=STORY[run.n],x=e.x,end=run.i>=x.length;
-  return`<section class="play story"><div class="row"><button data-a="quit">Выйти</button><b style="flex:1">Серия ${run.n+1}. ${h(e.t)}</b></div>${x.slice(0,run.i).map((t,i)=>t.o?`<div class="say me"><p class="ar" lang="ar">${h(t.o[0])}</p><small>${h(t.q)}</small></div>`:bub(t)).join('')}${end?`<div class="cliff"><p>${h(e.e)}</p></div>${(s=>s?`<h3>Новые слова диалога</h3>${chips(s)}<div class="row">${talkBtn(s)}</div>`:'')(srcE(run.n))}<div class="row end"><button class="wide" data-a="sdone">${run.n+1<STORY.length?'Продолжение после следующего урока':'Конец истории'}</button></div>`:x[run.i].o?`<div class="ask"><h2>${h(x[run.i].q)}</h2>${run.o[run.i].map(k=>`<button class="ar" lang="ar" data-a="sans" data-k="${k}" ${run.bad.includes(k)?'disabled':''}>${h(x[run.i].o[k])}</button>`).join('')}<p id="fb">${run.bad.length?`Подсказка: <bdi>${h(x[run.i].y)}</bdi>`:''}</p></div>`:bub(x[run.i])+'<div class="row end"><button class="go wide" data-a="snext">Дальше</button></div>'}</section>`}
-const bub=t=>`<div class="say"><small><bdi class="ar">${h(t.n)}</bdi>, ${h(t.d)}</small><p class="ar" lang="ar">${h(t.a)}</p><small>${h(t.r)}</small></div>`;
+  return`<section class="play story"><div class="row"><button data-a="quit">Выйти</button><b style="flex:1">Серия ${run.n+1}. ${h(e.t)}</b></div>${x.slice(0,run.i).map((t,i)=>t.o?`<div class="say me">${vstBtn(i)}<p class="ar" lang="ar">${h(t.o[0])}</p><small>${h(t.q)}</small></div>`:bub(t,i)).join('')}${end?`<div class="cliff"><p>${h(e.e)}</p></div>${(s=>s?`<h3>Новые слова диалога</h3>${chips(s)}<div class="row">${talkBtn(s)}</div>`:'')(srcE(run.n))}<div class="row end"><button class="wide" data-a="sdone">${run.n+1<STORY.length?'Продолжение после следующего урока':'Конец истории'}</button></div>`:x[run.i].o?`<div class="ask"><h2>${h(x[run.i].q)}</h2>${run.o[run.i].map(k=>`<button class="ar" lang="ar" data-a="sans" data-k="${k}" ${run.bad.includes(k)?'disabled':''}>${h(x[run.i].o[k])}</button>`).join('')}<p id="fb">${run.bad.length?`Подсказка: <bdi>${h(x[run.i].y)}</bdi>`:''}</p></div>`:bub(x[run.i],run.i)+'<div class="row end"><button class="go wide" data-a="snext">Дальше</button></div>'}</section>`}
+const vstBtn=i=>VO.has({v:'s'+run.n,i})?`<button class="vsb" data-a="vst" data-vj="${i}" aria-pressed="false" aria-label="Слушать"><i></i></button>`:'';
+const bub=(t,i)=>`<div class="say">${vstBtn(i)}<small><bdi class="ar">${h(t.n)}</bdi>, ${h(t.d)}</small><p class="ar" lang="ar">${h(t.a)}</p><small>${h(t.r)}</small></div>`;
 const DU='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newCode=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>DU[x%DU.length]).join('');
 /* ---------- друзья: группа по коду, общий счёт и игра одновременно ---------- */
 const GV=17,LIM=12,MODES={f:['Кто быстрее','Все видят один вопрос сразу'],r:['Гонка','Одни и те же 10 вопросов, каждый в своём темпе'],l:['Учим вместе','Новые слова и общая цель на всех']};
@@ -776,7 +783,7 @@ function head(){document.body.classList.toggle('on',!!run);document.body.dataset
   $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" ${V.tab===t[0]||V.tab==='forms'&&t[0]==='lesson'?'aria-current="page"':''}>${t[1]}</button>`).join('');frBadge();ML.badge()}
 function render(){if(!Q.length)return;head();app.innerHTML=run?.story?storyHtml():run?.sort?(run.all?ckHtml():sortHtml()):run?.gm||run?.pt?'<section class="gm" id="gm"></section>':run?question():VIEW[V.tab]();window.Obj3D?.mount(app.querySelector('.obj'));if(run?.pt)Party.open($('#gm'),pctx);if(run?.gm){const[G,d]=GA[run.gm]();G.open($('#gm'),gctx,d)}
   for(const id in draft){const e=document.getElementById(id);if(e&&!e.value)e.value=draft[id]}if($('#chat')){chFit();chGrow($('#cht')||{style:{}});chEnd()}}
-function go(tab){if(run?.all)ckSave();tab=OLD[tab]||tab;V.tab=VIEW[tab]?tab:'lesson';if(V.sx==='m')ML.hush();V.sx=false;ST.hush();run=V.ch=null;clearInterval(timer);sheet.hidden=true;render();scrollTo(0,0)}
+function go(tab){if(run?.all)ckSave();tab=OLD[tab]||tab;V.tab=VIEW[tab]?tab:'lesson';if(V.sx==='m')ML.hush();V.sx=false;ST.hush();VO.stop();run=V.ch=null;clearInterval(timer);sheet.hidden=true;render();scrollTo(0,0)}
 
 /* ---------- игры ---------- */
 const GA={vyaz:()=>[window.Vyaz],day:()=>[window.Vyaz,1],sloi:()=>[window.Sloi]};
@@ -855,7 +862,7 @@ const curL=()=>(S.ls||[]).filter(l=>!l.end).pop(),lsnL=()=>V.lt||(S.ls||[]).find
 const lsnT=L=>L.v?'Диалог темы':L.n?'Урок '+L.n:unit(L.u).ru;
 const lsnSave=L=>{if(!L.v){L.t=Date.now();save()}};
 // строки урока: свой текст со страницы книги, а без него диалог приложения к той же теме
-const lsnX=L=>L.x?L.x.replace(/([.؟?!؛])\s+/g,'$1\n').split('\n').map(s=>s.trim()).filter(Boolean).map(a=>({a,r:''})):(TALK[L.u]?.d||[]).map(([a,r])=>({a,r}));
+const lsnX=L=>L.x?L.x.replace(/([.؟?!؛])\s+/g,'$1\n').split('\n').map(s=>s.trim()).filter(Boolean).map(a=>({a,r:''})):(TALK[L.u]?.d||[]).map(([a,r],i)=>({a,r,v:L.u,i}));
 const said=a=>a.replace(/^[^:؟.،]{1,24}:\s*/,''),toks=a=>said(a).match(TKN)||[];
 const hv=t=>t.normalize('NFC').replace(/[\u0652\u0640]/g,'').replace(/\u064e(?=ا)|\u0650(?=ي)|\u064f(?=و)/g,'').replace(/ٱ/g,'ا');
 // слово по форме из текста; если букв хватает на два слова (عَالَم и عَالِم), решают огласовки
@@ -869,7 +876,7 @@ function srcL(L){const X=lsnX(L);return{k:'l'+L.i,ls:L.i,t:lsnT(L),w:lsnW(L).map
 const sN=(L,a)=>(L.s?.[a]||[]).length+(L.p?.[a]||0),wOk=(L,w)=>!!L.ok?.[w.a]||sOf(w)===3;
 function lsnSteps(L){const X=lsnX(L),W=lsnW(L).map(x=>x.w),q=lsnQ(L),H=L.hw||[],d=L.dn||{},o=[],need=L.c||5;
   if(q.length)o.push({k:'ask',t:'Вопросы вслух',s:'Ответь по-арабски до чтения',ok:d.ask});
-  if(X.length){if(hasSound())o.push({k:'ear',t:'Слушаю',s:'Текст закрыт',ok:d.ear});if(memQs(L,1))o.push({k:'mem',t:'Упражнения по памяти',s:'Что запомнилось из текста',ok:d.mem});o.push({k:'read',t:'Читаю сам',s:'Нажми на слово, увидишь перевод',ok:d.read})}
+  if(X.length){if(canEar(L))o.push({k:'ear',t:'Слушаю',s:'Текст закрыт',ok:d.ear});if(memQs(L,1))o.push({k:'mem',t:'Упражнения по памяти',s:'Что запомнилось из текста',ok:d.mem});o.push({k:'read',t:'Читаю сам',s:'Нажми на слово, увидишь перевод',ok:d.read})}
   if(!L.v){const r=W.filter(w=>wOk(L,w)).length,z=W.reduce((n,w)=>n+Math.min(need,sN(L,w.a)),0),h=H.filter(x=>x.d).length;
     o.push({k:'words',t:'Новые слова',s:W.length?`Знаешь ${r} из ${W.length}`:'Отметь слова с доски',ok:W.length&&r===W.length});
     o.push({k:'sent',t:'Предложения',s:W.length?`Готово ${z} из ${need*W.length}`:'Сначала отметь новые слова',ok:W.length&&z===need*W.length});
@@ -915,7 +922,7 @@ function lsnEnd(r,n,bad){const L=lsnL(),k=r.lk;let t='Готово',m='';L.dn||=
   if(k==='ask'){L.dn.ask=1;t='Вопросы готовы';m='На уроке отвечать будет легче.'}
   else if(k==='mem'){const ok=n&&r.good/n>=.7;if(ok)L.dn.mem=1;t=ok?'Текст запомнился':'Послушай ещё раз';m=`Верно ${r.good} из ${n}.${ok?'':' Нужно 7 из 10.'}`}
   else{m=`Верно ${r.good} из ${n}.`;if(k==='chk'){L.ok={};const b=new Set(bad.map(w=>w.a));for(const x of r.qs)if(!x.re&&x.w&&!b.has(x.w.a))L.ok[x.w.a]=1;t=bad.length?'Ещё не всё':'Слова готовы к уроку'}else t='Слова пройдены'}
-  lsnSave(L);V.lv='main';V.bad=bad.map(w=>w.a);const s=lsnSteps(L),x=k==='mem'&&!L.dn.mem?{k:hasSound()?'ear':'read',t:hasSound()?'Слушаю':'Читаю сам'}:k==='chk'&&bad.length?{k:'learn',t:'Учить слова'}:k==='learn'?{k:'chk',t:'Проверить слова'}:s.find(y=>!y.ok&&!y.free);
+  lsnSave(L);V.lv='main';V.bad=bad.map(w=>w.a);const s=lsnSteps(L),x=k==='mem'&&!L.dn.mem?{k:canEar(L)?'ear':'read',t:canEar(L)?'Слушаю':'Читаю сам'}:k==='chk'&&bad.length?{k:'learn',t:'Учить слова'}:k==='learn'?{k:'chk',t:'Проверить слова'}:s.find(y=>!y.ok&&!y.free);
   app.innerHTML=`<section class="play"><div class="win"><h2>${t}</h2><p>${m}</p></div>${bad.length?`<h3>Повтори</h3>${bad.map(wRow).join('')}`:''}<div class="row end"><button data-a="home">К уроку</button>${x?`<button class="go wide" data-a="lg" data-k="${x.k}">Дальше: ${h(x.t.toLowerCase())}</button>`:''}</div></section>`;scrollTo(0,0);head()}
 const oralHtml=(q,head)=>`<section class="play">${head}<h2>Ответь вслух</h2><p class="phr ar" lang="ar">${h(q.a)}</p>${q.r?S.ru||q.ru?`<p class="phr">${h(q.r)}</p>`:'<p class="phr"><button class="quiet" data-a="showru">Показать перевод</button></p>':''}${q.b?q.hp?`<p class="phr">Начни так: <span class="ar" lang="ar" style="font-size:26px">${h(q.b)} …</span></p>`:'<p class="phr"><button class="quiet" data-a="lhint">Как начать ответ?</button></p>':''}<div class="row end">${sayBtn(q.a)}<button class="go wide" data-a="next">Ответ есть</button></div></section>`;
 const lsnBack=t=>`<div class="row"><button data-a="back">Назад</button></div>${t?`<h2>${t}</h2>`:''}`;
@@ -940,7 +947,7 @@ pick(L){const X=lsnX(L),on=new Set([...(L.w||[]).map(x=>nf(x[1])),...(L.nw||[]).
   <p id="lmsg" aria-live="polite">${h(V.lm||'')}</p><div class="row end"><button class="go wide" data-a="lpok" ${W.length+N.length?'':'disabled'}>Готово</button></div>`},
 words(L){const W=lsnW(L);return lsnBack('Новые слова')+`<div class="chips">${W.map(x=>`<button data-a="word" data-w="${h(x.w.a)}" class="${wOk(L,x.w)?'y':''}"><span class="ar" lang="ar">${h(x.w.a)}</span><small>${h(x.w.r)}</small></button>`).join('')}</div>${L.nw?.length?`<p>Без перевода: ${L.nw.length}. Впиши его, и слова войдут в урок.</p>`:''}
   <div class="row end"><button data-a="lg" data-k="pick">Изменить список</button><button data-a="lg" data-k="chk">Проверка перед уроком</button><button class="go wide" data-a="lg" data-k="learn">Учить</button></div>`},
-ear(L){const X=lsnX(L);return lsnBack('Слушаю')+`<p>Учитель читает, ты слушаешь. Текст откроется потом.</p><div class="row"><button class="go wide" data-a="say" data-t="${h(X.map(x=>said(x.a)).join('\n'))}">Слушать целиком</button><button data-a="lstop">Стоп</button></div><h3>По частям</h3><div class="ears">${X.map((x,i)=>`<button data-a="say" data-t="${h(said(x.a))}" aria-label="Часть ${i+1}">${i+1}</button>`).join('')}</div><p class="mut">Читает голос телефона, не учитель.</p><div class="row end"><button class="go wide" data-a="ldone" data-k="ear">${memQs(L,1)?'Прослушано, упражнения':'Прослушано'}</button></div>`},
+ear(L){const X=lsnX(L),C=VO.cast(X),P=VO.people(C),rec=VO.can(X);return lsnBack('Слушаю')+`<p>Герои говорят, ты слушаешь. Текст откроется потом.</p><p id="vnow" aria-live="polite"></p><div class="row"><button class="go wide" id="vall" data-a="vall">Слушать целиком</button></div><h3>По частям</h3><div class="ears">${X.map((x,i)=>`<button data-a="vone" data-vj="${i}" aria-label="Часть ${i+1}">${i+1}</button>`).join('')}</div>${!rec&&P.length?`<h3>Кто говорит</h3><div class="vppl">${P.map(n=>`<button data-a="vsex" data-n="${h(n)}"><span class="ar" lang="ar">${h(n)}</span><small>${VO.sex(n)==='f'?'женский голос':'мужской голос'}</small></button>`).join('')}</div><p class="mut">Голос выбран по имени. Если ошибся, нажми на имя.</p>`:''}<p class="mut">${rec?'Голоса созданы нейросетью, это не запись учителя.':'Читает телефон, а не учитель.'}</p><div class="row end"><button class="go wide" data-a="ldone" data-k="ear">${memQs(L,1)?'Прослушано, упражнения':'Прослушано'}</button></div>`},
 read(L){const X=lsnX(L),n=new Set(lsnW(L).map(x=>nf(x.f)));return lsnBack('Читаю сам')+`${L.x?'':'<p class="mut">Диалог приложения на тему урока.</p>'}<div class="ltx" lang="ar">${X.map((x,i)=>`<p class="ar">${x.a.split(/([\u0621-\u063a\u0641-\u0652\u0670\u0671]+)/).map((t,j)=>j%2?`<button class="tw${n.has(nf(t))?' n':''}" data-a="lsee" data-f="${h(t)}">${h(t)}</button>`:h(t)).join('')}</p>${x.r&&V.lr?`<p class="mut" lang="ru">${h(x.r)}</p>`:''}`).join('')}</div>
   <div class="row end">${X.some(x=>x.r)?`<button data-a="lru" aria-pressed="${!!V.lr}">Перевод</button>`:''}<button class="go wide" data-a="ldone" data-k="read">Прочитал вслух</button></div>`},
 sent(L){const W=lsnW(L).map(x=>x.w),c=L.c||5,all=W.reduce((n,w)=>n+Math.min(c,sN(L,w.a)),0),op=V.lo&&W.some(w=>w.a===V.lo)?V.lo:V.lo===0?'':W.find(w=>sN(L,w.a)<c)?.a;
@@ -984,7 +991,8 @@ lother:d=>{const L=lsnL(),x=L.w.find(x=>x[0]===d.w);L.w=L.w.filter(y=>y!==x);add
 lpok:()=>{const L=lsnL(),N=L.nw||[],ok=N.filter(x=>x.a.trim()&&isAr(x.a)&&x.r.trim());for(const x of ok){let a=x.a.normalize('NFC').trim();const r=x.r.trim();while(byA(a)&&byA(a).r!==r)a+=' ';if(!byA(a)){const c=LEM.flatMap((l,i)=>norm(l[0])===norm(a)?[i]:[]),l=c.length===1?c:[];S.my.push({a,r,u:L.u,l,k:l.length?LEM[l[0]][1]:''})}L.w.push([a,x.f])}
   L.nw=N.filter(x=>!ok.includes(x));if(ok.length)index();lsnSave(L);if(L.nw.length){V.lm=`Осталось без перевода: ${L.nw.length}. Впиши перевод или убери слово.`;return reL()}V.lm='';V.lv='words';render();scrollTo(0,0)},
 ldone:d=>{const L=lsnL();(L.dn||={})[d.k]=1;if(L.v)(S.td||={})[L.u]=L.dn,save();else lsnSave(L);audStop();if(d.k==='ear'&&memQs(L,1))return lsnGo('mem');V.lv='main';render();scrollTo(0,0)},
-lstop:()=>{try{speechSynthesis.cancel()}catch{}tts?.speak(' ',{language:'ar'}).catch(()=>{})},
+vall:()=>{if(VO.busy())return audStop();const X=lsnX(lsnL());voPlay(X,0,X.length-1)},vone:d=>voPlay(lsnX(lsnL()),+d.vj,+d.vj),
+vsex:d=>{audStop();VO.flip(d.n);save();reL()},vst:d=>{const x=STORY[run.n].x,i=+d.vj;if(document.querySelector(`[data-a=vst][data-vj="${i}"][aria-pressed=true]`))return audStop();voPlay(x.map((t,i)=>({a:t.o?t.o[0]:t.a,v:'s'+run.n,i})),i,i)},
 lsee:d=>{const w=knownV(d.f);if(w)return card(w);const L=lsnL(),g=glos(d.f)||(L.nw||[]).filter(x=>nf(x.f)===nf(d.f)&&x.r).map(x=>[x.a,x.r])[0];
   sheet.innerHTML=`<div role="dialog" aria-label="Слово"><p class="big ar" lang="ar">${h(g?g[0]:d.f)}</p><p class="big ru">${g?h(g[1]):'Перевода пока нет'}</p><div class="row end">${sayBtn(d.f)}${L.v||(L.w||[]).some(x=>nf(x[1])===nf(d.f))||(L.nw||[]).some(x=>nf(x.f)===nf(d.f))?'':`<button data-a="lput" data-f="${h(d.f)}">В новые слова</button>`}<button class="go wide" data-a="close">Закрыть</button></div></div>`;sheet.hidden=false},
 lput:d=>{const L=lsnL();if(!L.nw?.some(x=>nf(x.f)===nf(d.f))){const g=glos(d.f);addNew(L,g?.[0]||lemma(d.f),d.f,g?.[1])}lsnSave(L);sheet.hidden=true;toast('Слово в списке новых.');reL()},
@@ -1063,7 +1071,7 @@ async function boot(old){
   try{
     const names=['quran','lemmas','units','verbs','story','photos','goals','more','book','talk','doodle'];let got=0;const fonts=Promise.all(['Hafs','Hafs09'].map(f=>document.fonts.load(`30px ${f}`,'ق'))).catch(()=>{});
     const load=async n=>{const r=await fetch(`data/${n}.json`);if(!r.ok)throw Error(n);const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);got+=value.length;$('#bar').value=Math.min(99,got/36000);$('#load').textContent=`Загружаю текст Корана… ${(got/1e6).toFixed(1).replace('.',',')} МБ`}return JSON.parse(await new Blob(c).text())};
-    const[q,l,u,v,st,ph,gl,mo,bk,tk,dd]=await Promise.all(names.map(load));await Promise.race([fonts,new Promise(r=>setTimeout(r,6000))]);LEM=l;UNITS=u;BOOK=bk;TALK=tk;DOO=dd;STORY=st;GOAL=gl;for(const x of mo.ph)FRAZ.set(x[0],x);for(const[k,x,y]of mo.pr)for(const[a,b]of[[x,y],[y,x]])PAIR.set(a,[...PAIR.get(a)||[],[k,b]]);PIC=Object.fromEntries(ph.map(x=>[x.a,x]));VERB=Object.fromEntries(v.map(x=>[x[0],x.slice(1)]));
+    const[q,l,u,v,st,ph,gl,mo,bk,tk,dd]=await Promise.all(names.map(load));fetch('data/voice.json').then(r=>r.ok?r.json():{}).then(x=>{VO.init(x);if(V.lv||run?.story)render()}).catch(()=>{});await Promise.race([fonts,new Promise(r=>setTimeout(r,6000))]);LEM=l;UNITS=u;BOOK=bk;TALK=tk;DOO=dd;STORY=st;GOAL=gl;for(const x of mo.ph)FRAZ.set(x[0],x);for(const[k,x,y]of mo.pr)for(const[a,b]of[[x,y],[y,x]])PAIR.set(a,[...PAIR.get(a)||[],[k,b]]);PIC=Object.fromEntries(ph.map(x=>[x.a,x]));VERB=Object.fromEntries(v.map(x=>[x[0],x.slice(1)]));
     for(const s of q){s.f=s[5].flatMap(a=>a[1]);s[5].forEach((a,i)=>A.push({s:s[0],v:i+1,x:a[0],l:a[1],r:a[2],i:A.length}))}
     for(const a of A)for(const l of new Set(a.l))if(l>=0){if(!AT.has(l))AT.set(l,[]);AT.get(l).push(a.i)}
     LEM.forEach((l,i)=>{if(l[1]){if(!KIN.has(l[1]))KIN.set(l[1],[]);KIN.get(l[1]).push(i)}});
