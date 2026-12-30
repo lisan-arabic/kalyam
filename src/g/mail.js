@@ -11,7 +11,7 @@ const on=()=>c.on()&&!!globalThis.crypto?.subtle,at=id=>TOP+'/'+id[0]+'/'+id,ak=
 const when=t=>new Date(t).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
 /* ---------- отправитель: {i номер, x текст, n имя, t время, a слово для ответа, s 0 ждёт, 1 отправлено, 2 прочитано, d день отправки} ---------- */
-let text='',name='',busy=false,again=false,msg='';
+let text='',name='',busy=false,again=false,msg='',far=false;
 const mine=()=>get(KEY,[]).filter(m=>m&&/^[0-9a-f]{16}$/.test(m.i)),upd=(id,o)=>{const L=mine(),m=L.find(x=>x.i===id);if(m){Object.assign(m,o);put(KEY,L)}};
 // неотправленное шлём, отправленное раз в день повторяем (сервер мог забыть) и спрашиваем, прочитано ли
 async function sync(){if(!on()||navigator.onLine===false)return;if(busy){again=true;return}const L=mine().filter(m=>m.s<2&&Date.now()-m.t<KEEP).slice(-10);if(!L.length)return;busy=true;
@@ -19,18 +19,19 @@ async function sync(){if(!on()||navigator.onLine===false)return;if(busy){again=t
     await new Promise(done=>{const C=[];let left=0;const end=()=>{clearTimeout(Z);C.forEach(x=>x.close());done()},Z=setTimeout(end,20000);
       for(const u of c.hosts()){left++;let sent=0,fin=0;const x=c.link(u,L.map(m=>ak(m.i)),(t,d)=>{const id=t.split('/')[2],m=L.find(m=>m.i===id);if(!m||td.decode(d)!==m.a||t!==ak(id)+'/r')return;x.send(at(id),new Uint8Array(0));x.send(t,new Uint8Array(0));if(m.s<2){m.s=2;upd(id,{s:2});paint()}},
         ()=>{if(x.up&&!sent){sent=1;for(const[i,d]of out)x.send(at(i),d);setTimeout(()=>x.ping(),L.length*150+300)}},
-        ()=>{if(!sent||fin)return;fin=1;for(const[i]of out){const m=L.find(m=>m.i===i);if(m.s<1)m.s=1;if(m.s<2)upd(i,{s:1,d:T})}paint();if(!--left)setTimeout(end,1500)});C.push(x)}})}catch{}
-  finally{busy=false;if(again){again=false;sync()}}}
+        ()=>{if(!sent||fin)return;fin=1;let nw=0;for(const[i]of out){const m=L.find(m=>m.i===i);if(m.s<1){m.s=1;nw=1}if(m.s<2)upd(i,{s:1,d:T})}far=false;paint();if(nw)say('Спасибо! Сообщение отправлено разработчику.');if(!--left)setTimeout(end,1500)});C.push(x)}})}catch{}
+  finally{busy=false;far=mine().some(m=>m.s===0);paint();if(far)say(LATE);if(again){again=false;sync()}}}
+const LATE='Сервер сейчас не отвечает. Сообщение сохранено и уйдёт само, как только он ответит.',say=t=>{const e=document.querySelector('#mlm');if(e)e.textContent=t};
 const NOTE='Прочитает только разработчик. С текстом уйдут версия приложения и вид телефона.';
 const ST=['Ждёт интернета','Отправлено','Прочитано'];
-const list=()=>{const L=mine().slice(-5).reverse();return L.length?`<h3>Твои сообщения</h3>${L.map(m=>`<div class="mli"><p>${h(m.x)}</p><small>${h(when(m.t))}. <b>${m.s===0&&navigator.onLine!==false&&busy?'Отправляю…':ST[m.s]}</b></small></div>`).join('')}`:''};
+const list=()=>{const L=mine().slice(-5).reverse();return L.length?`<h3>Твои сообщения</h3>${L.map(m=>`<div class="mli"><p>${h(m.x)}</p><small>${h(when(m.t))}. <b>${m.s===0&&navigator.onLine!==false&&busy?'Отправляю…':m.s===0&&far&&navigator.onLine!==false?'Ждёт ответа сервера':ST[m.s]}</b></small></div>`).join('')}`:''};
 function sheet(){c.sheet(`<div role="dialog" aria-label="Написать разработчику" class="mls"><h2>Написать разработчику</h2><label for="mlt">Что исправить или добавить?</label><textarea id="mlt" rows="4" maxlength="${MAX}">${h(text)}</textarea><label for="mln">Имя, если хочешь</label><input id="mln" maxlength="30" autocomplete="off" value="${h(name)}"><p class="mut" id="mlm" role="status">${h(msg)||NOTE}</p><button class="go" data-a="mlgo">Отправить</button><div id="mll">${list()}</div><button data-a="close">Закрыть</button></div>`);msg='';
   const t=document.querySelector('#mlt'),n=document.querySelector('#mln');t.oninput=()=>{text=t.value;document.querySelector('#mlm').textContent=NOTE};n.oninput=()=>name=n.value}
 function paint(){const e=document.querySelector('#mll');if(e)e.innerHTML=list();badge();if(isDev())c.paint()}
-function go(){const x=text.trim().slice(0,MAX),say=t=>{const e=document.querySelector('#mlm');if(e)e.textContent=t};if(x.length<3)return say('Напиши хотя бы пару слов.');
+function go(){const x=text.trim().slice(0,MAX);if(x.length<3)return say('Напиши хотя бы пару слов.');
   const L=mine(),d=X.today();if(L.filter(m=>m.g===d).length>=PERDAY)return say('Сегодня уже пять сообщений. Остальное напиши завтра.');
   L.push({i:rnd(),x,n:name.trim().slice(0,30),t:Date.now(),a:rnd(),s:0,g:d});if(!put(KEY,L.slice(-30)))return say('На телефоне не хватает места, сообщение не сохранилось.');
-  text='';msg=navigator.onLine===false?'Сохранено. Уйдёт само, когда появится интернет.':'Спасибо! Разработчик увидит твоё сообщение.';sync();sheet()}
+  text='';msg=navigator.onLine===false?'Сохранено. Уйдёт само, когда появится интернет.':'Отправляю…';sheet();sync();const q=document.querySelector('#mll');if(q)q.innerHTML=list()}
 
 /* ---------- разработчик: {i:{x,n,t,p,r,a, s прочитано, k ответ доставлен}}, g: удалённые, чтобы не вернулись ---------- */
 let D=null,live=null,Z=0;const isDev=()=>c.isDev(),db=()=>D||=get(DEV,{m:{},g:{}}),keep=()=>{put(DEV,db())};
