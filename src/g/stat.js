@@ -41,7 +41,7 @@ async function enter(code){const k=/^kalyam-dev:([\w-]{43})$/.exec(String(code).
 async function listen(){if(!isDev()||live||!c.link)return;live=[];try{const priv=await crypto.subtle.importKey('jwk',jwk(D.k),EC,false,['deriveBits']);if(!live)return;const T=[...HEX].map(x=>TOP+'/'+x);
   live=c.hosts().map(u=>{const x=c.link(u,T,(t,d)=>{const id=t.split('/').pop();if(/^[0-9a-f]{16}$/.test(id)&&t===TOP+'/'+id[0]+'/'+id)take(priv,id,d)},()=>{if(x?.up&&D){D.t=Date.now();keep()}});return x})}catch{live=null}}
 function hush(){live?.forEach(x=>x.close());live=null}
-function leave(){hush();D=null;clearTimeout(saveT);saveT=0;try{localStorage.removeItem(DEV)}catch{}}
+function leave(){hush();D=null;clearTimeout(saveT);saveT=0;try{localStorage.removeItem(DEV);localStorage.removeItem('kalyam-dev-mail-1')}catch{}}
 function sum(){const T=today(),U=Object.values(D.u),n=f=>U.filter(f).length,was=(x,t)=>x.d[x.l-t]==='1',d1=U.filter(x=>x.f<T),d7=U.filter(x=>x.f<=T-7);
   return{all:U.length,app:n(x=>x.h),web:n(x=>!x.h),and:n(x=>x.h&&x.p==='a'),ios:n(x=>x.h&&x.p!=='a'),now:n(x=>was(x,T)),w:n(x=>x.l>T-7),m:n(x=>x.l>T-30),n0:n(x=>x.f===T),n7:n(x=>x.f>T-7),n30:n(x=>x.f>T-30),
    d1:[d1.filter(x=>x.b).length,d1.length],d7:[d7.filter(x=>x.l>=x.f+7).length,d7.length],
@@ -60,4 +60,4 @@ function view(){const s=sum(),mx=Math.max(1,...s.days.map(x=>x.k)),li=(a,b)=>`<t
   ${s.ver.length?`<table><tr><th>Версия</th><th>Людей</th></tr>${s.ver.map(([a,b])=>li(h(a),b)).join('')}</table>`:''}
   <p class="mut">Счёт идёт с версии 1.20. Кто скачал, но не открыл или был без интернета, сюда не попадает. Кто открыл и в браузере, и со значка, считается дважды.</p><div class="row"><button class="quiet" data-a="stoff">Убрать статистику с этого телефона</button></div></section>`}
 const act={sttog:()=>{toggle();c.render()},stgo:()=>{pick=-1;c.show(true);listen()},stx:()=>{hush();c.show(false)},stday:d=>{pick=+d.n;c.paint()},stoff:()=>{leave();c.show(false)}};
-return{tell,row,devRow,view,act,enter,isDev,hush,listen,T:{seal,open,visit,note,today,TOP,sum,get D(){return D}}}};
+return{tell,row,devRow,view,act,enter,isDev,hush,listen,box:{seal,open,today,priv:()=>crypto.subtle.importKey('jwk',jwk(D.k),EC,false,['deriveBits'])},T:{seal,open,visit,note,today,TOP,sum,get D(){return D}}}};
