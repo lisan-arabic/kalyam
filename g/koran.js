@@ -31,7 +31,7 @@ function listHtml(){const m=V().kl||'s',q=(V().kq||'').trim();
   return L.length?L.map(s=>suraRow(s[0])).join(''):'<p class="mut">Такой суры нет. Можно искать по названию, номеру суры или так: 2:255.</p>'}
 function home(){const a=place(),d=today(),m=V().kl||'s',rd=Object.keys(S().kd||{}).length,seg=(k,t)=>`<button data-a="kl" data-k="${k}" aria-pressed="${m===k}">${t}</button>`;
   return`<section class="kh"><p class="kn ar" lang="ar">الْقُرْآنُ الْكَرِيمُ</p><h2>Коран</h2>${a?`<p>${h(nm(a.s))}, аят ${a.v}. Страница ${pageOf(a.i)}</p><button class="go huge" data-a="kgo" data-i="${a.i}">Продолжить чтение</button>`:`<p>114 сур, 604 страницы</p><button class="go huge" data-a="kgo" data-i="0">Начать чтение</button>`}${rd?`<div class="stack"><i class="b3" style="width:${100*rd/N}%"></i></div><small>Прочитано страниц: ${rd} из ${N}</small>`:''}</section>
-  <section class="kd"><h3>Аят дня</h3><div class="q${c.qf(d)}" lang="ar">${h(d.x)}</div><p>${h(d.r)}</p><div class="ayr">${c.audBtn(d)}<button class="quiet" data-a="kgo" data-i="${d.i}">${h(c.cite(d))}</button></div></section>
+  <section class="kgl"><h3>Аят дня</h3><div class="q${c.qf(d)}" lang="ar">${h(d.x)}</div><p>${h(d.r)}</p><div class="ayr">${c.audBtn(d)}<button class="quiet" data-a="kgo" data-i="${d.i}">${h(c.cite(d))}</button></div></section>
   <div class="row ksg">${seg('s','Суры')}${seg('j','Джузы')}${seg('b','Закладки')}</div>
   ${m==='s'?`<label class="vh" for="kq">Поиск суры</label><input id="kq" type="search" autocomplete="off" placeholder="Название, номер или 2:255" value="${h(V().kq||'')}">`:''}
   <div id="kls">${listHtml()}</div>
@@ -39,7 +39,7 @@ function home(){const a=place(),d=today(),m=V().kl||'s',rd=Object.keys(S().kd||{
 
 /* ---------- чтение ---------- */
 const bas=s=>s!==1&&s!==9;
-const num=a=>`<i class="an" aria-hidden="true">${ar(a.v)}</i>`;
+const num=a=>`<i class="kan" aria-hidden="true">${ar(a.v)}</i>`;
 const head=s=>`<div class="kt" lang="ar"><span class="ar">سُورَةُ ${h(Q()[s-1][1])}</span><small lang="ru">${s}. ${h(nm(s))}</small></div>${bas(s)?`<p class="kb q" data-bas="${s}" lang="ar">${h(A()[0].x)}</p>`:''}`;
 function pageHtml(p){const o=opt(),a0=from(p),a1=to(p),L=A().slice(a0,a1+1);let out='',s=0,open=0;
   const shut=()=>{if(open){out+='</div>';open=0}};
