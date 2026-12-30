@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калям</title>
+<meta property="og:title" content="Калям"><meta property="og:image" content="https://kalyam-app.netlify.app/192.png"><meta name="twitter:card" content="summary"><link rel="icon" href="192.png"><link rel="apple-touch-icon" href="apple.png">
+<style>:root{color-scheme:light dark;--b:#fff;--t:#0e1b1e;--m:#52666a;--g:#0b626a}@media(prefers-color-scheme:dark){:root{--b:#0b1a1d;--t:#eef5f5;--m:#9fb3b5;--g:#157a83}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;background:var(--b);color:var(--t);font:18px/1.5 system-ui,sans-serif;text-align:center}
+img{width:112px;height:112px;border-radius:26px}h1{margin:0;font-size:40px;line-height:1.1}a{color:var(--m)}.go{display:block;width:min(320px,80vw);padding:16px;border-radius:16px;background:var(--g);color:#fff;text-decoration:none;font-weight:700}p{margin:0;color:var(--m);max-width:320px;font-size:16px}[hidden]{display:none}</style></head>
+<body><img src="192.png" alt=""><h1>Калям</h1>
+<a class="go" id="a" href="/android">Скачать для Android</a><a class="go" id="i" href="/iphone">Открыть на iPhone</a><p id="p" hidden>В Safari нажми «Поделиться», потом «На экран „Домой“».</p>
+<script>var u=navigator.userAgent,I=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1,D=/Android/.test(u),q=function(x){return document.getElementById(x)};
+if(I){q('a').hidden=true;q('p').hidden=false}else if(D)q('i').hidden=true;
+fetch('https://raw.githubusercontent.com/lisan-arabic/kalyam/main/version.json').then(function(r){return r.json()}).then(function(v){if(/^https:\/\/raw\.githubusercontent\.com\/lisan-arabic\/kalyam\/main\/Kalyam-[\d.]+\.apk$/.test(v.url))q('a').href=v.url}).catch(function(){})</script></body></html>
