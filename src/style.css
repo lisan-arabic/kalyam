@@ -294,3 +294,4 @@ body.cht #toast{inset:calc(74px + env(safe-area-inset-top,0px)) 16px auto}#cht:f
 .vw{display:block;text-align:center;margin:18px 0}.vw>.ar{display:block;font-size:34px;font-weight:700;line-height:1.7}.vw>span:last-child .ar{font-size:23px;font-weight:700}
 #fb:has(.vw) .go{width:100%}.vb .end button{flex:1 1 100%}
 body.on #toast{inset:calc(10px + env(safe-area-inset-top,0px)) 16px auto;z-index:71}#fb>.go{width:100%;max-width:none}
+details>.rowbtn,#sheet .rowbtn,.rowbtn+.rowbtn{margin-top:10px}.rows>.rowbtn,.lst .rowbtn{margin-top:0}
