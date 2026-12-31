@@ -23,7 +23,8 @@ const sub=()=>{const a=place();return a?`${nm(a.s)}, страница ${pageOf(a
 const suraRow=s=>{const x=Q()[s-1];return`<button class="ks" data-a="kgo" data-i="${start(s)}"><i>${s}</i><span><b>${h(nm(s))}</b><small>${x[4]==='meccan'?'Мекканская':'Мединская'}, ${x[5].length} ${ayat(x[5].length)}</small></span><span class="ar" lang="ar">${h(x[1])}</span></button>`};
 const ayRow=i=>{const a=A()[i];return`<button class="ks" data-a="kgo" data-i="${i}"><i>${a.v}</i><span><b>${h(nm(a.s))}, ${a.s}:${a.v}</b><small>Страница ${pageOf(i)}, джуз ${juzOf(i)}</small></span></button>`};
 const lc=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9\u0621-\u064a]/g,'');
-function listHtml(){const m=V().kl||'s',q=(V().kq||'').trim();
+const WORDS=`<div class="rows"><button class="rowbtn" data-a="m" data-m="find"><b>Аяты со словами урока</b><span>Где встречаются слова твоей темы</span></button><button class="rowbtn" data-a="m" data-m="mine"><b>Понятные аяты</b><span>Знакомо каждое слово или осталось одно</span></button><button class="rowbtn" data-a="m" data-m="sura"><b>Суры по знакомым словам</b><span>Сначала те, где ты знаешь больше</span></button></div>`;
+function listHtml(){const m=V().kl||'s',q=(V().kq||'').trim();if(m==='w')return WORDS;
   if(m==='j')return JZ.map((i,n)=>{const a=A()[i];return`<button class="ks" data-a="kgo" data-i="${i}"><i>${n+1}</i><span><b>Джуз ${n+1}</b><small>${h(nm(a.s))}, ${a.s}:${a.v}. Страница ${pageOf(i)}</small></span></button>`}).join('');
   if(m==='b'){const L=marks();return L.length?L.map(ayRow).join(''):'<p class="mut">Закладок пока нет. При чтении нажми на аят и выбери «В закладки».</p>'}
   const r=/^(\d{1,3})\s*[:. ]\s*(\d{1,3})$/.exec(q);if(r&&Q()[r[1]-1]?.[5][r[2]-1])return ayRow(start(+r[1])+ +r[2]-1);
@@ -32,10 +33,10 @@ function listHtml(){const m=V().kl||'s',q=(V().kq||'').trim();
 function home(){const a=place(),d=today(),m=V().kl||'s',rd=Object.keys(S().kd||{}).length,seg=(k,t)=>`<button data-a="kl" data-k="${k}" aria-pressed="${m===k}">${t}</button>`;
   return`<section class="kh"><p class="kn ar" lang="ar">الْقُرْآنُ الْكَرِيمُ</p><h2>Коран</h2>${a?`<p>${h(nm(a.s))}, аят ${a.v}. Страница ${pageOf(a.i)}</p><button class="go huge" data-a="kgo" data-i="${a.i}">Продолжить чтение</button>`:`<p>114 сур, 604 страницы</p><button class="go huge" data-a="kgo" data-i="0">Начать чтение</button>`}${rd?`<div class="stack"><i class="b3" style="width:${100*rd/N}%"></i></div><small>Прочитано страниц: ${rd} из ${N}</small>`:''}</section>
   <section class="kgl"><h3>Аят дня</h3><div class="q${c.qf(d)}" lang="ar">${h(d.x)}</div><p>${h(d.r)}</p><div class="ayr">${c.audBtn(d)}<button class="quiet" data-a="kgo" data-i="${d.i}">${h(c.cite(d))}</button></div></section>
-  <div class="row ksg">${seg('s','Суры')}${seg('j','Джузы')}${seg('b','Закладки')}</div>
+  <div class="row ksg">${seg('s','Суры')}${seg('j','Джузы')}${seg('b','Закладки')}${seg('w','Слова')}</div>
   ${m==='s'?`<label class="vh" for="kq">Поиск суры</label><input id="kq" type="search" autocomplete="off" placeholder="Название, номер или 2:255" value="${h(V().kq||'')}">`:''}
   <div id="kls">${listHtml()}</div>
-  <h3>Понимать слова</h3><div class="rows"><button class="rowbtn" data-a="m" data-m="find"><b>Аяты со словами урока</b><span>Где встречаются слова твоей темы</span></button><button class="rowbtn" data-a="m" data-m="mine"><b>Понятные аяты</b><span>Знакомо каждое слово или осталось одно</span></button><button class="rowbtn" data-a="m" data-m="sura"><b>Суры по знакомым словам</b><span>Сначала те, где ты знаешь больше</span></button>${c.snd()}</div>${c.src()}`}
+  <div class="rows">${c.snd()}</div>${c.src()}`}
 
 /* ---------- чтение ---------- */
 const bas=s=>s!==1&&s!==9;
