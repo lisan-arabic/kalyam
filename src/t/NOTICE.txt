@@ -1,0 +1,11 @@
+Калям: проверка чтения Корана
+
+This application includes a Model Derivative of "Quran Muaalem" (c) 2025 obadx,
+https://github.com/obadx/quran-muaalem, licensed under the QURAN MUAALEM LICENSE (QML) 1.1, see LICENSE.txt.
+LiteRT conversion: Abdelkareem/muaalem-fastconformer-base-v1-litert-opt. Changes here: the int4 encoder is gzip-compressed and split into three files.
+Reference phonemes were produced with quran-transcript (c) obadx, MIT License. Quran text: Tanzil Project, unchanged.
+Runtime: LiteRT.js (c) Google, Apache License 2.0.
+
+AI ADVISORY NOTICE
+هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.
+This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).

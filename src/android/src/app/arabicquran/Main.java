@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +15,7 @@ import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -43,6 +45,7 @@ public class Main extends Activity {
     }
     WebView web;
     TextToSpeech tts;
+    PermissionRequest ask;
     volatile boolean voice;
 
     @Override protected void onCreate(Bundle b) {
@@ -65,7 +68,18 @@ public class Main extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Bridge(), "Phone");
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() { // микрофон нужен только для проверки чтения и только нашей странице
+            @Override public void onPermissionRequest(final PermissionRequest r) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    Uri o = r.getOrigin(); boolean mic = o != null && HOST.equals(o.getHost()) && r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
+                    if (!mic) { r.deny(); return; }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); return; }
+                    if (ask != null) ask.deny();
+                    ask = r; requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 8);
+                } });
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (r == ask) ask = null; }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -136,6 +150,10 @@ public class Main extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
         if (code == 7) told(Remind.allowed(this));
+        if (code == 8 && ask != null) {
+            PermissionRequest r = ask; ask = null;
+            if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else r.deny();
+        }
     }
 
     final Update.Seen seen = new Update.Seen() { @Override public void changed() {

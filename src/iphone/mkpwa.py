@@ -23,10 +23,13 @@ for r,q in FAR.items():
     os.makedirs(W+'m/'+r)
     for x,(h,n) in q.items():
         b=open(M+r+'/'+x,'rb').read();assert len(b)==n and hashlib.sha256(b).hexdigest()[:16]==h,(r,x);open(W+'m/'+r+'/'+x,'wb').write(b)
+# распознавание для проверки чтения: лежит на сайте, скачивается по желанию
+os.makedirs(W+'t',exist_ok=True)
+for x in os.listdir(D+'../t'):shutil.copy(D+'../t/'+x,W+'t/')
 F={}
 for r,_,fs in os.walk(W):
     for x in fs:
-        if x[0]!='.' and os.path.basename(r) not in FAR:p=os.path.join(r,x);F[os.path.relpath(p,W)]=hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]
+        if x[0]!='.' and os.path.basename(r) not in FAR and r!=W+'t':p=os.path.join(r,x);F[os.path.relpath(p,W)]=hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]
 open(W+'sw.js','w').write(open(D+'sw.src.js').read().replace('__LIST__',json.dumps(dict(sorted(F.items())),ensure_ascii=False)))
 open(W+'_headers','w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n')
 print(len(F),'файлов',sum(os.path.getsize(W+p) for p in F)//2**20,'МБ')

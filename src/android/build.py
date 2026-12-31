@@ -8,12 +8,12 @@ for d in('assets','res','obj','dex','mf'):assert not os.path.exists(T+d),'раб
 for d in('obj','dex','mf'):os.makedirs(T+d)
 W=T+'assets/www/';z=zipfile.ZipFile(old)
 for n in z.namelist():
-    if n.startswith('assets/www/') and not n.startswith(('assets/www/q/','assets/www/g/','assets/www/road.js','assets/www/w/','assets/www/v/')) and not n.endswith('/'):
+    if n.startswith('assets/www/') and not n.startswith(('assets/www/q/','assets/www/g/','assets/www/road.js','assets/www/w/','assets/www/v/','assets/www/t/')) and not n.endswith('/'):
         assert '..' not in n;os.makedirs(os.path.dirname(T+n),exist_ok=True);open(T+n,'wb').write(z.read(n))
 sha=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest()
 assert sha(W+'data/quran.json')==sha(A+'data/quran.json')=='6090a152e1b6e0b361a5a1ce83c5d3e73ef59f33247be12d6e249173e09cc3f5','Коран отличается'
 FAR=json.loads(open(A+'g/files.js').read().split('=',1)[1].rstrip(';\n')) # эти комнаты приложение скачивает само
-for f in glob.glob(A+'data/*.json')+glob.glob(A+'g/*.js')+glob.glob(A+'w/*')+glob.glob(A+'v/*.mp3')+[f for f in glob.glob(A+'m/*/*') if os.path.basename(os.path.dirname(f)) not in FAR]+[A+'app.js',A+'room.js',A+'style.css',A+'index.html']:
+for f in glob.glob(A+'data/*.json')+glob.glob(A+'g/*.js')+glob.glob(A+'w/*')+glob.glob(A+'v/*.mp3')+[f for f in glob.glob(A+'t/*') if not re.search(r'/m\d\.bin$',f)]+[f for f in glob.glob(A+'m/*/*') if os.path.basename(os.path.dirname(f)) not in FAR]+[A+'app.js',A+'room.js',A+'style.css',A+'index.html']:
     os.makedirs(os.path.dirname(W+os.path.relpath(f,A)),exist_ok=True);shutil.copy(f,W+os.path.relpath(f,A))
 use=open(A+'data/photos.json').read()+open(A+'app.js').read()
 for f in glob.glob(W+'p/*'): # фото, которые больше нигде не показываются
