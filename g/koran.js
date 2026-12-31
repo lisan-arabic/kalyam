@@ -48,10 +48,10 @@ function pageHtml(p){const o=opt(),a0=from(p),a1=to(p),L=A().slice(a0,a1+1);let 
     if(o.r)out+=`<div class="q kv" lang="ar">${t}</div><p class="kr">${a.v}. ${h(a.r)}</p>`;else{if(!open){out+='<div class="q kq" lang="ar">';open=1}out+=t+' '}}
   shut();return out}
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h4v12H7zM13 6h4v12h-4z"/></svg>'};
-const bar=p=>`<button data-a="kpg" data-n="${p+1}" ${p<N?'':'disabled'} aria-label="Следующая страница">‹</button>${c.AUD?`<button data-a="kpl" id="kpl" class="go" aria-label="${c.playing()>=0?'Остановить чтение':'Слушать с этой страницы'}">${ICO[c.playing()>=0?'stop':'play']}</button>`:''}<button data-a="kjump" class="kpn"><b>${p}</b><small>из ${N}</small></button><button data-a="kpg" data-n="${p-1}" ${p>1?'':'disabled'} aria-label="Предыдущая страница">›</button>`;
+const bar=p=>TL.busy()?TL.tools():`<button data-a="kpg" data-n="${p+1}" ${p<N?'':'disabled'} aria-label="Следующая страница">‹</button>${c.AUD?`<button data-a="kpl" id="kpl" class="go" aria-label="${c.playing()>=0?'Остановить чтение':'Слушать с этой страницы'}">${ICO[c.playing()>=0?'stop':'play']}</button>`:''}${TL.btn()}<button data-a="kjump" class="kpn"><b>${p}</b><small>из ${N}</small></button><button data-a="kpg" data-n="${p-1}" ${p>1?'':'disabled'} aria-label="Предыдущая страница">›</button>`;
 let t0=0,cur=0;
 function read(){const p=V().kp,a=A()[from(p)],b=A()[to(p)],nn=[...new Set(A().slice(from(p),to(p)+1).map(x=>x.s))];
-  if(cur!==p){cur=p;t0=Date.now()}
+  if(cur!==p){cur=p;t0=Date.now()}TL.paint();
   return`<section class="kx" style="--kz:${size()}px"><div class="kxh"><button data-a="kx">Назад</button><span><b>${h(nn.length>2?nm(nn[0])+' и другие':nn.map(nm).join(', '))}</b><small>Джуз ${juzOf(b.i)}</small></span><button data-a="kvw">Вид</button></div>
   ${p===1&&!st().sk?`<p class="ksk">Перед чтением скажи: <span class="ar" lang="ar">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</span> <button class="quiet" data-a="ksk">Понятно</button></p>`:''}
   <div class="kp" id="kp">${pageHtml(p)}</div>${opt().r?'<p class="mut">Перевод смыслов: Э. Кулиев.</p>':''}<div class="kbar">${bar(p)}</div></section>`}
@@ -65,14 +65,18 @@ function mark(){const k=c.playing(),on=k>=0;document.querySelectorAll('.kx .ay')
 function ayah(i){const a=A()[i],on=bm()[i]?.[1];st().i=i;st().t=Date.now();c.save();
   c.sheet(`<div role="dialog" aria-label="Аят" class="kys"><p class="mut">${h(c.cite(a))}${SJ.has(i)?'. Аят земного поклона':''}</p><div class="q${c.qf(a)}" lang="ar">${c.ayahHtml(a)}</div><p>${h(a.r)} <small class="mut">(перевод Э. Кулиева)</small></p><div class="row">${c.AUD?`<button class="go" data-a="kfrom" data-i="${i}">Слушать отсюда</button>`:c.audBtn(a)}<button data-a="kbm" data-i="${i}" aria-pressed="${!!on}">${on?'Убрать закладку':'В закладки'}</button><button data-a="work" data-i="${i}">Учить слова аята</button></div><div class="row"><button class="wide" data-a="close">Закрыть</button></div></div>`)}
 function look(){const o=opt(),z=o.z??2,sw=(k,t,s,v)=>`<button class="rowbtn" data-a="kop" data-k="${k}" aria-pressed="${!!v}"><b>${t}: ${v?'да':'нет'}</b><span>${s}</span></button>`;
-  c.sheet(`<div role="dialog" aria-label="Вид"><h2>Вид</h2><div class="row"><button data-a="kz" data-n="-1" ${z?'':'disabled'} aria-label="Мельче">А−</button><button data-a="kz" data-n="1" ${z<SIZE.length-1?'':'disabled'} aria-label="Крупнее">А+</button></div><div class="rows">${sw('r','Перевод под аятом','Перевод смыслов Э. Кулиева',o.r)}${sw('c','Цвет знакомых слов','Зелёные знаю, синие учу. Сам текст не меняется',o.c)}</div>${c.AUD?`<div class="row">${c.rcBtn()}</div>`:''}<div class="row"><button class="go wide" data-a="close">Готово</button></div></div>`)}
+  c.sheet(`<div role="dialog" aria-label="Вид"><h2>Вид</h2><div class="row"><button data-a="kz" data-n="-1" ${z?'':'disabled'} aria-label="Мельче">А−</button><button data-a="kz" data-n="1" ${z<SIZE.length-1?'':'disabled'} aria-label="Крупнее">А+</button></div><div class="rows">${sw('r','Перевод под аятом','Перевод смыслов Э. Кулиева',o.r)}${sw('c','Цвет знакомых слов','Зелёные знаю, синие учу. Сам текст не меняется',o.c)}</div>${TL.row()}${c.AUD?`<div class="row">${c.rcBtn()}</div>`:''}<div class="row"><button class="go wide" data-a="close">Готово</button></div></div>`)}
 const redraw=()=>{const y=scrollY;c.render();scrollTo(0,y)};
 function jump(){c.sheet(`<div role="dialog" aria-label="Страница"><h2>Открыть страницу</h2><label for="kjp">От 1 до ${N}</label><div class="row"><input id="kjp" inputmode="numeric" maxlength="3" autocomplete="off" value="${V().kp}"><button class="go" data-a="kjgo">Открыть</button></div><p id="kjm" aria-live="polite"></p><div class="row"><button data-a="close">Закрыть</button></div></div>`);document.querySelector('#kjp')?.select()}
-const act={
+// проверка чтения вслух: g/tilawa.js красит буквы, а сам текст остаётся как есть
+const TL=window.Tilawa({h,A:()=>c.A(),V:()=>c.V(),S:()=>c.S(),qf:a=>c.qf(a),AUD:c.AUD,T:{from,to},sheet:t=>c.sheet(t),hide:()=>c.hide(),toast:t=>c.toast(t),save:()=>c.save(),quiet:()=>c.stop(),seq:i=>c.seq(i),
+  open:()=>document.querySelector('#sheet')?.hidden===false,bar:()=>{const b=document.querySelector('.kbar');if(b&&V().kp)b.innerHTML=bar(V().kp)},page:p=>{open(from(p),p);c.render();scrollTo(0,0)}});
+let lastTap=null;document.addEventListener('click',e=>{lastTap=e},true);
+const act={...TL.act,
 kgo:d=>{c.run();const i=+d.i;c.hide();if(c.tab()!=='quran')c.go('quran');open(i);c.render();scrollTo(0,0);if(i>from(V().kp))show(i,1)},
-kpg:d=>{const p=+d.n;if(p<1||p>N)return;c.stop();open(from(p),p);c.render();scrollTo(0,0)},
-kx:()=>{done();c.stop();V().kp=null;c.save();c.render();scrollTo(0,0)},
-kay:d=>ayah(+d.i),kvw:look,kjump:jump,ksk:()=>{st().sk=1;c.save();redraw()},
+kpg:d=>{if(TL.busy())return;const p=+d.n;if(p<1||p>N)return;c.stop();open(from(p),p);c.render();scrollTo(0,0)},
+kx:()=>{TL.free();TL.clear();done();c.stop();V().kp=null;c.save();c.render();scrollTo(0,0)},
+kay:d=>{if(TL.busy()||TL.tap(lastTap,+d.i))return;ayah(+d.i)},kvw:look,kjump:jump,ksk:()=>{st().sk=1;c.save();redraw()},
 kjgo:()=>{const n=+document.querySelector('#kjp').value;if(!(n>=1&&n<=N)||n%1)return void(document.querySelector('#kjm').textContent=`Страницы от 1 до ${N}.`);c.hide();act.kpg({n})},
 kop:d=>{opt()[d.k]=opt()[d.k]?0:1;c.save();redraw();look()},kz:d=>{opt().z=Math.max(0,Math.min(SIZE.length-1,(opt().z??2)+ +d.n));c.save();redraw();look()},
 kbm:d=>{const on=!bm()[d.i]?.[1];bm()[d.i]=[Date.now(),on?1:0];c.save();ayah(+d.i)},
@@ -85,4 +89,4 @@ document.addEventListener('touchend',e=>{if(!sk||!V().kp)return;sk=0;const t=e.c
 document.addEventListener('input',e=>{if(e.target.id==='kq'){V().kq=e.target.value;document.querySelector('#kls').innerHTML=listHtml()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kjp')act.kjgo();if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('ay')){e.preventDefault();ayah(+e.target.dataset.i)}if(V().kp&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))act.kpg({n:V().kp+(e.key==='ArrowLeft'?1:-1)})});
 function join(o){const s=S();if((o.kr?.t||0)>(s.kr?.t||0))s.kr=o.kr;if(o.kb){const b=bm();for(const[k,v]of Object.entries(o.kb))if(Array.isArray(v)&&(v[0]||0)>(b[k]?.[0]||0))b[k]=v}if(o.kd)s.kd={...o.kd,...s.kd};s.ko=s.ko||o.ko}
-return{view:()=>V().kp?read():home(),act,follow,mark,sub,join,reading:()=>!!V().kp,T:{PG,JZ,SJ,pageOf,juzOf,from,to,start,DAY,today}}};
+return{view:()=>V().kp?read():home(),act,follow,mark,sub,join,reading:()=>!!V().kp,TL,T:{PG,JZ,SJ,pageOf,juzOf,from,to,start,DAY,today}}};

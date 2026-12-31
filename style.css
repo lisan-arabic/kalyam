@@ -22,6 +22,8 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 nav button{background:none;padding:4px 0;font-size:13px;min-height:52px;border-radius:8px;font-weight:500}nav button{color:var(--mut)}nav button[aria-current=page]{color:var(--saf);font-weight:700;box-shadow:inset 0 3px var(--saf);border-radius:0}:root[data-theme=dark] nav button[aria-current=page]{color:var(--on)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-current=page]{color:var(--on)}}
 .ar{font-family:"Noto Naskh Arabic",serif;direction:rtl;font-weight:500;line-height:1.7}
 .q{font-family:Hafs,"Scheherazade New",serif;direction:rtl;font-size:clamp(25px,6vw,34px);line-height:2.25;text-align:start;margin:4px 0;max-width:none}
+/* линия над словами земного поклона не вылезает за край, если строка перенеслась */
+.q{overflow-x:clip;padding-inline:4px;margin-inline:-4px}
 .q span{cursor:pointer;border-radius:6px}.s1{color:var(--learn)}.s2{color:var(--weak)}.s3{color:var(--known)}.tg{background:var(--mark)}.pick{outline:3px solid var(--learn)}
 .rt{text-decoration:underline dotted var(--mut) 2px;text-underline-offset:.42em}
 .ayah{border-top:1px solid var(--line);padding:12px 0 16px}.hero{background:var(--soft);border-radius:16px;padding:16px;margin-top:16px}
@@ -319,6 +321,14 @@ body:has(#sheet:not([hidden])) #toast{inset:calc(12px + var(--sa)) 16px auto;z-i
 #hm{margin-inline-start:auto}#hm:empty{display:none}body[data-tab=lesson]:not([data-sub=u]) #hm{display:none}.mlb{position:relative;padding:0;min-width:44px;display:inline-grid;place-items:center}.mlb .un{position:absolute;top:-6px;inset-inline-end:-6px}
 .mlh{margin-top:18px}.mls textarea{resize:none}.mls .go{width:100%}.mls>#mll{margin:14px 0}.mls h3{margin:0 0 2px;font-size:16px}
 .mli{border-bottom:1px solid var(--line);padding:12px 0}.mli p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:none;-webkit-user-select:text;user-select:text}.mli small{color:var(--mut);font-size:14px}.mli small b{color:var(--ink)}.mlv .mli.nw{box-shadow:inset 4px 0 var(--saf);padding-inline-start:14px}
+/* проверка чтения Корана */
+.tko,.tku{color:light-dark(#0f7a3a,#62d18c)!important}.tkr{color:light-dark(#c8201c,#ff7a6b)!important}.tkd{color:light-dark(#5d9c78,#8fbfa3)!important}.tku{text-decoration:underline dotted 2px light-dark(#c8201c,#ff7a6b);text-underline-offset:.32em;text-decoration-skip-ink:none}
+.kbar #kcm{position:relative}.kcs{flex:0 1 260px;font-weight:600;line-height:1.3}.kcon{z-index:1}#kcv{position:absolute;inset:0;border-radius:14px;background:var(--saf);opacity:.35;z-index:-1;transition:transform .15s}
+@media(max-width:430px){.kbar{gap:6px;padding-left:8px;padding-right:8px}.kbar button{min-width:0;flex:1 1 52px}.kbar .kpn{min-width:78px;flex:1.3 1 78px}.kcis .kbar{gap:14px;padding-left:16px}.kcis .kbar button{flex:0 0 72px}}
+.kcn{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--soft)}.kcn p{margin:0}.kcn .ar{margin-top:10px;font-size:21px;line-height:1.9}#kcd progress{width:100%;accent-color:var(--saf)}
+.kcw{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}.kcw button{font-size:26px;line-height:1.7;padding:4px 14px}.kcw .kcm{text-decoration:underline dotted 2px light-dark(#c8201c,#ff7a6b);text-underline-offset:8px}
+.kcy ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}.kcy li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--soft)}.kcy li>.ar{font-size:32px;line-height:1.7;min-width:34px;text-align:center}.kcy li span .ar{font-size:1.35em}.kcq{text-align:center;font-size:44px;line-height:2}
+.kx .q.kco{position:absolute;margin:0;pointer-events:none;box-sizing:border-box}.kco,.kco *{color:transparent!important;user-select:none;-webkit-user-select:none}.kco .kan{visibility:hidden}.kco u{position:absolute;height:0;border-bottom:2px dotted light-dark(#c8201c,#ff7a6b)}.kx .kp{position:relative}
 
 @supports not (color:light-dark(red,blue)){:root{--bg:#fff;--soft:#eef4f4;--ink:#0d2226;--mut:#51676b;--line:#d3e0e0;--saf:#0b626a;--learn:#1557c9;--weak:#c0341d;--known:#0f7a3a;--mark:#d3efed;--sea:#cfe6e8;--land:#f1e6cf;--way:#a8471f;--pb:#f4faf8;--pi:#0d2b30;--pm:#4d6a6d;--pc:#fff;--pl:#c4dcd9;}@media(prefers-color-scheme:dark){:root{--bg:#0b1a1d;--soft:#15292d;--ink:#eaf4f3;--mut:#9db5b6;--line:#29444a;--saf:#13767f;--learn:#86b4ff;--weak:#ff9a7d;--known:#62d18c;--mark:#17494e;--sea:#0a2a30;--land:#2b3a36;--way:#ffb27a;--pb:#10232a;--pi:#eef7f6;--pm:#a7c2c4;--pc:#1c363e;--pl:#37555c;}}}
 
