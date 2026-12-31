@@ -5,6 +5,8 @@ https://github.com/obadx/quran-muaalem, licensed under the QURAN MUAALEM LICENSE
 LiteRT conversion: Abdelkareem/muaalem-fastconformer-base-v1-litert-opt. Changes here: the int4 encoder is gzip-compressed and split into three files.
 Reference phonemes were produced with quran-transcript (c) obadx, MIT License. Quran text: Tanzil Project, unchanged.
 Runtime: LiteRT.js (c) Google, Apache License 2.0.
+Second ear (s1.bin): a small network trained for this application, it names single sounds and does not know the text.
+Training data: recitations from everyayah.com; RetaSy/quranic_audio_dataset (CC BY 4.0); MuazAhmad7/Surah_Ikhlas-Labeled_Dataset (CC BY 4.0).
 
 AI ADVISORY NOTICE
 هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.

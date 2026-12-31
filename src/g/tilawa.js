@@ -48,7 +48,7 @@ class Path{
         if(v>1&&c[o+x.length]<e){e=c[o+x.length];ei=o+x.length}}}
     // вернулся назад, начал заново или пропустил
     const at=this.st[mi]>>2,ea=this.st[ei]>>2;
-    for(let k=a;k<z;k++){const w=W[k];if(w.pre)continue;let s=m+JUMP+(k>at+1?1.2+.05*(k-at):.02*(at-k)),f=mi;const s2=e+(W[ea].pre?w.n?1.5:0:k<=ea?.7+.02*(ea-k):k===ea+1?0:2.2+.05*(k-ea));if(s2<s){s=s2;f=ei}for(const v of[1,3])this.drop(c,b,lo,w,v,s,2*f)}
+    for(let k=a;k<z;k++){const w=W[k];if(w.pre)continue;let s=m+(k>at+1?(k<at+6?3+1.4:6)+.05*(k-at):3.2+.02*(at-k)),f=mi;const s2=e+(W[ea].pre?w.n?1.5:0:k<=ea?(r.q?.7:1.5)+.02*(ea-k):k===ea+1?0:k<=ea+5?3:(r.q?4:5)+.05*(k-ea));if(s2<s){s=s2;f=ei}if(w.bas&&k!==ea+1)s+=1.5;for(const v of[1,3])this.drop(c,b,lo,w,v,s,2*f)}
     this.c=c;this.pr.push(b);this.lo.push(lo);this.k++;this.set()}
   // путь назад от лучшего места: посещения слов по порядку
   back(end){let i=this.best,k=this.k;
@@ -85,21 +85,40 @@ function size(u,n,got){const c=u.c;
   if(u.n>2)return n<2?{b:u.b,k:'g',t:`Нужна гунна: звук ${cn(c)} в нос, 2 счёта.`}:null;
   if(u.n===2&&n<2)return{b:u.b,k:'s',t:`Шадда: букву ${c} нужно удвоить.`};
   if(u.n===1&&n===2&&!NN.includes(c))return{b:u.b,k:'s',t:`Букву ${c} удваивать не нужно.`};return null}
+/* ---------- второй слух: каждая буква слова проверяется отдельно ---------- */
+const CO='ءبتثجحخدذرزسشصضطظعغفقكلمنهوي',CL={},SIL=31;[...CO].forEach((c,i)=>CL[c]=i);Object.assign(CL,{'\u064e':28,'\u064f':29,'\u0650':30,'ا':28,'ۥ':29,'ۦ':30,'ں':CL['ن'],'۾':CL['م'],'ٲ':0});
+const PAIR={'ح':'هعخ','ه':'حءخ','ع':'ءحغ','ء':'عه','ص':'سزض','س':'صثشز','ث':'سفت','ذ':'زدظث','ز':'ذسظ','ظ':'ضزذد','ض':'دظطذ','د':'ضتذط','ت':'طدك','ط':'تدض','ق':'كغخ','ك':'قت','غ':'خعقر','خ':'غحهك','ش':'سج','ج':'شدز','ف':'بثو','ب':'فمد','م':'نب','ن':'مل','ل':'نر','ر':'لغ','و':'فب','ي':'','\u064e':'\u064f\u0650','\u064f':'\u064e\u0650','\u0650':'\u064e\u064f'},LONG={'\u064e':'ا','\u064f':'ۥ','\u0650':'ۦ'};
+// лучший путь: какой кусок времени занял каждый звук; q — номера звуков, пустой звук модели между ними не обязателен
+function peaks(P,s,e,q){const n=q.length,S=2*n+1,T=e-s;if(T<n)return null;const X=new Uint8Array(S);for(let i=0;i<n;i++)X[2*i+1]=q[i];const B=[new Uint8Array(S)];let a=new Float64Array(S).fill(-1e9);a[0]=P[s][0];a[1]=P[s][X[1]];
+  for(let t=s+1;t<e;t++){const b=new Float64Array(S),g=new Uint8Array(S),p=P[t];for(let i=0;i<S;i++){let v=a[i],k=0;if(i&&a[i-1]>v){v=a[i-1];k=1}if(i>1&&X[i]&&X[i]!==X[i-2]&&a[i-2]>v){v=a[i-2];k=2}b[i]=v+p[X[i]];g[i]=k}a=b;B.push(g)}
+  const pk=new Array(n).fill(-1);for(let t=T-1,i=a[S-1]>a[S-2]?S-1:S-2;t>=0;t--){if(i&1){const k=i>>1;if(pk[k]<0||P[s+t][q[k]]>P[pk[k]][q[k]])pk[k]=s+t}i-=B[t][i]}return pk}
+// то же по второму слуху: ph — [класс, начало слова]; возвращает для каждого звука [начало, конец) в кадрах по 20 мс
+function spans(B,f0,f1,ph){const st=[];ph.forEach(([c,w],i)=>{if(w)st.push([SIL,-1]);st.push([c,i])});st.push([SIL,-1]);const S=st.length,T=f1-f0;if(T<ph.length+1)return null;let a=new Float64Array(S).fill(-1e9);a[0]=B[f0][st[0][0]];if(st[0][0]===SIL)a[1]=B[f0][st[1][0]];const G=[new Uint8Array(S)];
+  for(let t=1;t<T;t++){const b=new Float64Array(S),g=new Uint8Array(S),p=B[f0+t];for(let i=0;i<S;i++){let v=a[i],k=0;if(i&&a[i-1]>v){v=a[i-1];k=1}if(i>1&&st[i-1][1]<0&&a[i-2]>v){v=a[i-2];k=2}b[i]=v+p[st[i][0]];g[i]=k}a=b;G.push(g)}
+  const r=ph.map(()=>[-1,-1]);for(let t=T-1,i=a[S-1]>=a[S-2]?S-1:S-2;t>=0;t--){const q=st[i][1];if(q>=0){r[q][0]=f0+t;if(r[q][1]<0)r[q][1]=f0+t+1}i-=G[t][i]}return r}
+const WF=[[0.109,0.276,0.087,-0.091,0.461,-0.067,0.121,-0.083,-0.216,0.32,0.0,-0.62],[0.176,0.403,0.099,-0.295,0.194,0.084,-0.155,0.195,-0.625,0.58,0.194,1.298]],CUT=[[0,2,3],[0,1.5,3]];
+const fuse=(y,hd)=>{const g=isV(y.u.c),m=Math.max(-20,y.m??-20),no=Math.max(-20,y.no??-20),s=y.s,f=[m,Math.max(0,m+4),no,Math.max(0,no+2),s,Math.max(0,s+1),Math.max(0,y.any),y.al===y.am?1:0,hd?0:1,Math.min(y.len,3),g?s:0,1],w=WF[+g];let z=0;for(let i=0;i<12;i++)z+=f[i]*w[i];return z};
 class Reader{ // words — слова по порядку, out(w,verdict) — решение по слову
-  constructor(words,start,out,o={}){this.ear=new Ear;this.path=new Path(words,start);this.W=words;this.out=out;this.n=0;this.done=new Map;this.lim=o.lim??2;this.D=[]}
+  constructor(words,start,out,o={}){this.ear=new Ear;this.path=new Path(words,start);this.W=words;this.out=out;this.n=0;this.done=new Map;this.sh=new Map;this.lim=o.lim??2;this.D=[]}
+  hear(A){if(A)for(let i=0;i<A.length;i+=32)(this.B||=[]).push(A.subarray(i,i+32))}
   feed(L,n,end,sil){this.ear.push(L,n);const q=this.ear.quiet(),hush=sil===undefined?q>32:sil>15&&q>14; // sil — сколько кадров подряд тихо
     if(end||hush)this.ear.shut();
     const R=this.ear.runs;let k=0;for(;this.n<R.length;this.n++,k++){const r=R[this.n],p=R[this.n-1];r.q=!p||r.s-p.e>9;this.path.step(r)}
     if(k||end||hush&&!this.idle){this.idle=hush;this.judge(end||hush)}if(k&&!hush)this.idle=false}
   judge(all){const V=this.path.back(all),W=this.W,P=this.path;if(P.k-(P.z||0)>900){const v=V.findLast(x=>x.k1<P.k-400&&!x.x0);if(v){for(let i=P.z||0;i<v.k0;i++)P.pr[i]=null;P.z=v.k0}}
     this.V=V;let last=V.length-1;
-    for(let j=0;j<V.length;j++){const v=V[j],w=W[v.w];if(P.z&&v.k0<=P.z)continue;if(!v.it.some(x=>x[1]>=0&&!x[2]))continue;const key=v.w+':'+v.k0;if(w.pre)continue;
+    // путь уточнился, и слово больше не считается прочитанным: снимаем его оценку
+    const here=new Set;V.forEach((v,j)=>{if(!this.lone(V,j,1))here.add(v.w)});for(const[g,k]of this.sh)if(k>(P.z||0)+40&&!here.has(g)){this.sh.delete(g);W[g].seen=0;for(const x of[...this.done.keys()])if(x.startsWith(g+':'))this.done.delete(x);this.out(W[g],{void:1,e:[]})}
+    for(let j=0;j<V.length;j++){const v=V[j],w=W[v.w];if(P.z&&v.k0<=P.z)continue;if(!v.it.some(x=>x[1]>=0&&!x[2]))continue;const key=v.w+':'+v.k0;if(w.pre)continue;const lo=this.lone(V,j,all);if(lo)continue; // случайный заход в чужое место
       const full=j<last-1||j<last&&W[V[last].w]!==w&&V[last].it.length>3,x=w.v[v.v],reach=v.it.reduce((a,z)=>z[2]?a:Math.max(a,z[0]+1),0);
       if(!full&&!(all&&reach>=x.length))continue;
       const sg=reach+'.'+v.v+'.'+v.it.length;if(this.done.get(key)===sg)continue;const again=this.done.has(key);if(again&&!all)continue; // решение меняется, если после паузы дослышали конец слова
-      const e=this.check(V,j);this.done.set(key,sg);
-      const p=V[j-1];if(p&&!W[p.w].pre&&v.w>p.w+1)for(let g=p.w+1;g<v.w;g++)if(!(W[g].bas&&!w.bas)&&!W[g].seen)this.out(W[g],{skip:1,e:[]});
-      w.seen=1;this.out(w,e)}}
+      const e=this.check(V,j);this.done.set(key,sg);(this.rt||=new Map).set(key,e.ratio); // после непонятного слова большой прыжок не считается пропуском
+     
+      let pj=j-1;while(pj>0&&this.lone(V,pj,1))pj--;const p=V[pj];if(p&&!W[p.w].pre&&v.w>p.w+1&&!(v.w>p.w+4&&(this.rt?.get(p.w+':'+p.k0)??1)>.4))for(let g=p.w+1;g<v.w;g++)if(!(W[g].bas&&!w.bas)&&!W[g].seen)this.out(W[g],{skip:1,e:[]});
+      w.seen=1;this.sh.set(v.w,v.k0);this.out(w,e)}}
+  // одно-два слова далеко от места чтения, а потом чтение идёт дальше как было: это не переход, а неверно сказанные слова
+  lone(V,j,all){const far=(x,y)=>Math.abs(V[x].w-V[y].w)>8;let a=j,b=j;while(a>0&&j-a<3&&!far(a,a-1))a--;while(b<V.length-1&&b-j<3&&!far(b,b+1))b++;if(!a||b-a>1||this.W[V[a-1].w].pre)return 0;if(b===V.length-1)return all?0:1;return far(a-1,b+1)?0:1}
   // сверка одного прочитанного слова
   check(V,j){const v=V[j],w=this.W[v.w],x=w.v[v.v],R=this.ear.runs,E=[];let bad=0;
     // слово оборвано посередине и начато заново
@@ -115,7 +134,27 @@ class Reader{ // words — слова по порядку, out(w,verdict) — р
       const l=x.at(-1),nr=R[b+1];if(!g.d.length&&uu.length===1&&(uu[0]===l&&nr?.c===l.c||uu[0]===x[0]&&R[a-1]?.c===x[0].c))continue; // одинаковые буквы на стыке слов слились
       const m=this.margin(g.u,a,b);if(m<(v.v>1&&uu.length&&!g.u.some(u=>isV(u.c)||isM(u.c))&&g.u.includes(x.filter(u=>!soft(u.c)).at(-1))?this.lim*4:this.lim))continue; // конец слова при остановке звучит тише
       const t=tell(uu,dd,x[g.at]?.b??x[0].b);bad+=Math.max(uu.length,dd.length);E.push(...t.map(z=>({...z,m})))}
-    return{e:E,ratio:bad/x.length,v:v.v,cut,m:v}}
+    const o={e:E,ratio:bad/x.length,v:v.v,cut,m:v};if(this.B&&o.ratio<=.45)this.weigh(x,v,o);return o}
+  // приметы каждого звука слова для второй проверки
+  marks(v,e){const R=this.ear.runs,P=this.ear.P,B=this.B,x=this.W[v.w].v[v.v];if(!B||e.cut)return null;const ks=v.it.filter(z=>!z[2]&&z[1]>=0).map(z=>z[1]);if(!ks.length)return null;
+    const a=Math.min(...ks),b=Math.max(...ks),q=[],own=[];x.forEach((u,j)=>{const it=v.it.find(z=>z[0]===j&&!z[2]&&z[1]>=0),got=it&&R[it[1]].c===u.c?R[it[1]].n:0,n=Math.max(1,Math.min(got||(isM(u.c)?2:u.n),9));for(let k=0;k<n;k++){q.push(ID[u.c]);own.push(j)}});
+    const s0=a?R[a-1].e+1:Math.max(0,R[a].s-6),e0=b+1<R.length?R[b+1].s:Math.min(P.length,R[b].e+8),pk=peaks(P,s0,e0,q);if(!pk)return null;
+    // соседние слова помогают точнее найти края
+    const la=Math.max(0,a-3),rb=Math.min(R.length-1,b+3),ph=[],X=[];for(let k=la;k<a;k++)if(R[k].c in CL)ph.push([CL[R[k].c],0]);if(ph.length)ph[0][1]=1;x.forEach((u,j)=>{if(!(u.c in CL))return;X.push([j,ph.length]);ph.push([CL[u.c],X.length===1])});for(let k=b+1,z=1;k<=rb;k++)if(R[k].c in CL){ph.push([CL[R[k].c],z]);z=0}
+    const f0=Math.max(0,(la?R[la].s:R[la].s-3)*2-20),f1=Math.min(B.length,(rb<R.length-1?R[rb].e*2-13:R[rb].e*2-6)),sp=f1>f0?spans(B,f0,f1,ph):null;if(!sp)return null;
+    const out=[];for(const[j,h]of X){const u=x[j],[t0,t1]=sp[h];if(t0<0)continue;const c=u.c==='ں'?'ن':u.c==='۾'?'م':u.c,A=PAIR[c],k0=CL[u.c],o={j,u,len:t1-t0,t0,pk:pk[own.lastIndexOf(j)]};out.push(o);if(!A&&!isM(u.c))continue;
+      const M=new Float64Array(32);if(A)for(let t=t0;t<t1;t++)for(let k=0;k<31;k++)M[k]+=B[t][k]/(t1-t0);let v2=-20,al=0,any=-20;if(A)for(let k=0;k<31;k++)if(k!==k0){const z=M[k]-M[k0];if(z>any)any=z;if(A.includes(k<28?CO[k]:VW[k-28])&&z>v2){v2=z;al=k}}o.s=v2;o.any=any;o.al=al<28?CO[al]:VW[al-28];
+      const i0=own.indexOf(j),i1=own.lastIndexOf(j),l=Math.max(0,i0-3),r=Math.min(q.length-1,i1+3),ta=l?pk[l-1]+1:Math.max(s0,pk[l]-6),tb=r+1<q.length?pk[r+1]:Math.min(e0,pk[r]+8);if(tb-ta<2)continue;const Q=q.slice(l,r+1),b0=like(P,ta,tb,Q);o.m=-20;
+      for(const al of A||''){const z=Q.slice();for(let k=i0;k<=i1;k++)z[k-l]=ID[al];const n=x[j+1];if(LONG[c]&&n?.c===LONG[c])for(let k=own.indexOf(j+1);k<=own.lastIndexOf(j+1);k++)if(k-l<z.length)z[k-l]=ID[LONG[al]];const d=like(P,ta,tb,z)-b0;if(d>o.m){o.m=d;o.am=al}}
+      o.no=like(P,ta,tb,Q.filter((_,t)=>t+l<i0||t+l>i1))-b0}
+    return out}
+  // общий вывод двух проверок: z — насколько похоже на ошибку в этом звуке
+  weigh(x,v,o){const U=o.fine=this.marks(v,o);if(!U)return;const R=this.ear.runs;o.dim=[];o.heard=x.map((u,j)=>{const it=v.it.find(z=>z[0]===j&&!z[2]&&z[1]>=0);return it&&R[it[1]].c===u.c?R[it[1]].n:0});
+    for(const y of U){const u=y.u,b=u.b;if(isM(u.c)){const p=U.find(q=>q.j===y.j-1&&isV(q.u.c)),d=y.len+(p?p.len:0);if(d<=5&&(y.no??-20)>-8&&!o.e.some(e=>e.b===b&&e.k==='m'))o.e.push({b,k:'m',m:0,t:size(u,1,u.c)?.t||'Мадд короче, чем нужно.'});continue}
+      if(!PAIR[u.c])continue;if(x[y.j+1]?.c==='ڇ'&&'بجد'.includes(u.c)&&!o.e.some(e=>e.b===b))(o.qal||=[]).push({b,c:u.c,t:y.pk*4-31});
+      const g=isV(u.c),z=y.z=fuse(y,o.heard[y.j]);const k=g?'v':'c',at=o.e.filter(e=>e.b===b&&e.k===k);
+      if(at.length)continue;
+      if(z>CUT[+g][1]){const a=y.al===y.am||y.s>0?y.al:y.am||y.al;o.e.push({b,k,m:z>CUT[+g][2]?9:1,t:g?`Нужно сказать ${VA[u.c]}, а прозвучала ${VN[a]}.`:`Нужно ${cn(u.c)}, а прозвучало ${a}.`})}else if(z>CUT[+g][0])o.dim.push(b)}}
   // насколько услышанное вероятнее правильного: a…b — номера услышанных звуков, вместо них ставим образец
   margin(us,a,b,raw){const R=this.ear.runs,l=Math.max(0,a-3),r=Math.min(R.length-1,b+3),ids=z=>z.flatMap(x=>Array(Math.min(x.n,9)).fill(ID[x.c])),L=R.slice(l,a),M=R.slice(a,b+1),Z=R.slice(b+1,r+1);
     const s=l?R[l-1].e+1:Math.max(0,(R[l]?.s??0)-6),e=r+1<R.length?R[r+1].s:Math.min(this.ear.P.length,(R[r]?.e??0)+8);if(e-s<2)return 9;
@@ -126,7 +165,7 @@ class Reader{ // words — слова по порядку, out(w,verdict) — р
 const W0=(R,v)=>R.W[v.w].v[v.v].at(-1)?.c; // последний звук слова
 const soft=c=>c==='ڇ'||c==='ۜ'||c==='۪'||c==='ـ'||c==='ٲ';
 /* ---------- файлы: распознавание скачивается один раз и остаётся в телефоне ---------- */
-const FILES={'litert.js':['cffb7bebb9411e21',279036],'litert.bin':['8d93740ccce5a15e',3055522],'proc.bin':['65ba6f5d767288f5',23364],'ref.bin':['c7c16a60ee5edc2b',447459],'ear.js':['770e28b14f1bacbf',47551],'m0.bin':['919054a7941fff30',15022100],'m1.bin':['fc58d193d7b85822',15022100],'m2.bin':['59207face78ed010',15022098]};
+const FILES={'litert.js':['cffb7bebb9411e21',279036],'litert.bin':['8d93740ccce5a15e',3055522],'proc.bin':['65ba6f5d767288f5',23364],'ref.bin':['c7c16a60ee5edc2b',447459],'ear.js':['ec488788cdd9dde8',58088],'s1.bin':['db01cc963f625167',500080],'m0.bin':['919054a7941fff30',15022100],'m1.bin':['fc58d193d7b85822',15022100],'m2.bin':['59207face78ed010',15022098]};
 const NEED=['ref.bin','proc.bin','litert.js','litert.bin','m0.bin','m1.bin','m2.bin'],FROM=['https://lisan-arabic.github.io/kalyam/t/','https://raw.githubusercontent.com/lisan-arabic/kalyam/main/src/t/'],BOX='kalyam-tilawa',key=f=>`https://tilawa.kalyam/${f}?h=${FILES[f][0]}`;
 const box=()=>window.caches?caches.open(BOX).catch(()=>null):Promise.resolve(null),sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
 const have=async()=>{const c=await box();if(!c)return[];const r=[];for(const f of NEED)if(await c.match(key(f)).catch(()=>0))r.push(f);return r};
@@ -148,7 +187,7 @@ const LET=/[\u0621-\u063a\u0641-\u064a\u0671]|\u0640(?=[\u064b-\u0652]*[\u0654\u
 const RUA='Это модель искусственного интеллекта, она может ошибаться. Она только помогает, полагаться на неё нельзя. Она не заменяет знающего учителя с иджазой, потому что Коран передаётся только из уст в уста.',ARA='هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.';
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.500 3.500 0 0 0 3.500-3.500v-5a3.500 3.500 0 0 0-7 0v5A3.500 3.500 0 0 0 12 15z"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',SQ='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 window.Tilawa=c=>{
-const h=c.h,$=s=>document.querySelector(s),HL=window.CSS?.highlights&&window.Highlight;let W=null,ref=null,on='',msg='',ST=new Map,ER=new Map,cx=null,ms=null,lock=null,R=null,job=0,pg=0,seen=0,lvl=0,cnt={n:0,bad:new Set},busy=0,warm=0,lastR=0,odd=0;
+const h=c.h,$=s=>document.querySelector(s),HL=window.CSS?.highlights&&window.Highlight;let QW=[],last=null,row=0,W=null,ref=null,on='',msg='',ST=new Map,ER=new Map,cx=null,ms=null,lock=null,R=null,job=0,pg=0,seen=0,lvl=0,cnt={n:0,bad:new Set},busy=0,warm=0,lastR=0,odd=0;
 const can=()=>c.AUD&&!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&window.Worker&&window.WebAssembly&&window.DecompressionStream&&window.crypto?.subtle&&(window.AudioContext||window.webkitAudioContext));
 const S=()=>c.S().kt||={};
 /* цвет: сам текст и разметка страницы не меняются, красятся только участки поверх */
@@ -164,13 +203,19 @@ const soon=()=>{if(!ink){ink=1;requestAnimationFrame(paint)}};
 /* решения по словам */
 const kOf=w=>w.bas?'b'+w.bas:w.i,span=w=>{const L=letters(w.bas?0:w.i),t=c.A()[w.bas?0:w.i].x,s=t.lastIndexOf(' ',L[Math.min(w.b,L.length-1)][0])+1;let a=w.b,b=w.b;const e=t.indexOf(' ',L[a][0]);while(b+1<L.length&&(e<0||L[b+1][0]<e))b++;return[a,b,t.slice(s,e<0?t.length:e)]};
 let wait=[],fine=0;
-function verdict(w,e,sure){const k=kOf(w),[a,b]=span(w);let s=ST.get(k);if(!s)ST.set(k,s=new Uint8Array(letters(w.bas?0:w.i).length));const m=ER.get(k)||new Map;ER.set(k,m);
+function verdict(w,e,sure){const k=kOf(w);if(e.void){wait=wait.filter(x=>x[0]!==w);const s=ST.get(k);if(s&&cnt.n&&s.slice(...span(w).slice(0,2).map((x,i)=>x+i)).some(x=>x)){const[a,b]=span(w);s.fill(0,a,b+1);ER.get(k)?.delete(w.n);cnt.bad.delete(k+':'+w.n);cnt.n--;soon()}return}if(!ST.get(k))ST.set(k,new Uint8Array(letters(w.bas?0:w.i).length));if(!ER.get(k))ER.set(k,new Map);
   // непохожее слово ждёт соседей: если и они не похожи, читается другое место, и судить нельзя
+  const odd1=!e.skip&&e.ratio>.5,near=last&&w.i===last.i&&w.n>=last.n&&w.n<=last.n+3||last&&w.i===last.i+1&&w.n<2; // место уже известно: непохожее слово здесь ошибка
+  if(!sure&&odd1&&near&&!odd&&!wait.length&&row<4){row++;sure=1}else if(!odd1&&!e.skip)row=0;
   if(!sure&&(e.skip||e.ratio>.5)){wait.push([w,e]);if(!e.skip&&++odd>1){wait=[];odd=9;if(cnt.n<6)clear();say('Не узнаю это место. Читай с начала аята на этой странице.')}return}
   if(!sure){const L=odd>1?[]:wait;wait=[];if(odd>1)odd=e.ratio<.2&&++fine>2?0:odd;else odd=0;if(odd>1)return;fine=0;for(const[x,y]of L)verdict(x,y,1)}
-  s.fill(e.skip?2:1,a,b+1);const bad=[];if(e.skip)bad.push({b:a,t:'Это слово пропущено.',all:1});for(const x of e.e){const j=Math.min(b,Math.max(a,x.b));s[j]=x.m!==undefined&&x.m<4&&s[j]!==2?3:2;bad.push({...x,b:j,may:s[j]===3})}
-  cnt.n++;if(bad.length){m.set(w.n,{w,e:bad});cnt.bad.add(k+':'+w.n)}else{m.delete(w.n);cnt.bad.delete(k+':'+w.n)}
+  cnt.n++;last=w;color(w,e);if(e.qal){for(const q of e.qal)W?.postMessage({a:'q',t:q.t,q:QW.push([w,e,q,R])-1});e.qal=null}
   if(!w.bas)turn(w);if(msg!==HI)say(HI);soon()}
+function color(w,e){const k=kOf(w),[a,b]=span(w),s=ST.get(k),m=ER.get(k);if(!s||!m)return;s.fill(e.skip?2:1,a,b+1);const bad=[];if(e.skip)bad.push({b:a,t:'Это слово пропущено или сказано иначе.',all:1});for(const x of e.e){const j=Math.min(b,Math.max(a,x.b));s[j]=x.m!==undefined&&x.m<4&&s[j]!==2?3:2;bad.push({...x,b:j,may:s[j]===3})}
+  for(const x of e.dim||[]){const j=Math.min(b,Math.max(a,x));if(s[j]===1)s[j]=0}
+  if(bad.length){m.set(w.n,{w,e:bad});cnt.bad.add(k+':'+w.n)}else{m.delete(w.n);cnt.bad.delete(k+':'+w.n)}}
+// ответ о калькале приходит чуть позже остального
+function rebound(d){if(d.q===null){if(on==='end')finish();return}const x=QW[d.q];QW[d.q]=0;if(!x||x[3]!==R||!R)return;const[w,e,q]=x;if(!(d.z>1.5))return;e.e.push({b:q.b,k:'q',m:d.z>3?9:1,t:`Нужна калькала: у буквы ${q.c} короткий отскок в конце, без гласной.`});color(w,e);soon()}
 const HI='Слушаю';
 function turn(w){const p=c.V().kp;if(p&&w.i>c.T.to(p)&&w.i<=c.T.to(Math.min(604,p+1))){c.page(p+1);return}const e=el(w.i);if(!e)return;const L=letters(w.i),r=range(e,...L[Math.min(w.b,L.length-1)])?.getBoundingClientRect();if(r&&r.bottom>innerHeight-130)scrollBy({top:r.bottom-innerHeight*.35,behavior:'smooth'})}
 /* запуск */
@@ -179,10 +224,10 @@ const sub=(t,p)=>{const e=$('#kcd');if(e)e.innerHTML=`<p>${h(t)}</p>${p>=0?`<pro
 async function load(show){if(W&&ref)return;const id=++job,all=NEED.reduce((a,f)=>a+FILES[f][1],0);let got=0;const alive=()=>id===job,tick=n=>{got+=n;if(show&&alive())sub(`Скачиваю: ${MB(got)} из ${MB(all)} МБ`,got/all*100)};
   const B={};for(const f of NEED)B[f]=await file(f,tick,alive);if(!alive())throw Object.assign(Error('ушли'),{gone:1});if(show)sub('Готовлю, это несколько секунд',100);else say('Готовлю');navigator.storage?.persist?.().catch(()=>{});
   ref=new Ref(JSON.parse(new TextDecoder().decode(await unzip([B['ref.bin']]))));const[proc,wasm,model,js]=[await unzip([B['proc.bin']]),await unzip([B['litert.bin']]),await unzip([B['m0.bin'],B['m1.bin'],B['m2.bin']]),new TextDecoder().decode(B['litert.js'])];
-  const src=await(await fetch('t/ear.js')).text();if(await sum(new TextEncoder().encode(src))!==FILES['ear.js'][0])throw Error('ear.js');const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);URL.revokeObjectURL(u);
-  warm=await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('долго')),90000);w.onerror=e=>{clearTimeout(t);no(Error(e.message||'поток'))};w.onmessage=e=>{clearTimeout(t);e.data.err?no(Error(e.data.err)):ok(e.data.ready)};w.postMessage({a:'init',js,wasm,proc,model},[wasm.buffer,proc.buffer,model.buffer])});
+  const src=await(await fetch('t/ear.js')).text();if(await sum(new TextEncoder().encode(src))!==FILES['ear.js'][0])throw Error('ear.js');const sluh=await(await fetch('t/s1.bin')).arrayBuffer(),u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);if(await sum(sluh)!==FILES['s1.bin'][0])throw Error('s1.bin');URL.revokeObjectURL(u);
+  warm=await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('долго')),90000);w.onerror=e=>{clearTimeout(t);no(Error(e.message||'поток'))};w.onmessage=e=>{clearTimeout(t);e.data.err?no(Error(e.data.err)):ok(e.data.ready)};w.postMessage({a:'init',js,wasm,proc,model,sluh},[wasm.buffer,proc.buffer,model.buffer])});
   w.onerror=null;w.onmessage=heard;W=w;S().ok=1;c.save()}
-function heard({data:d}){if(d.err){c.toast('Проверка остановилась. Нажми на микрофон ещё раз.');free();return}if(!R||!on)return;lastR=d.lag;R.feed(d.L,d.n,d.end,d.sil);if(on==='listen'){const e=$('#kcv');if(e)e.style.transform=`scale(${1+Math.min(.45,d.level*3)})`;if(d.lag>4)say('Догоняю, не спеши');else if(msg!==HI&&!/узнаю/.test(msg))say(HI)}if(d.end)finish()}
+function heard({data:d}){if(d.err){c.toast('Проверка остановилась. Нажми на микрофон ещё раз.');free();return}if(d.q!==undefined){rebound(d);return}if(!R||!on)return;lastR=d.lag;R.hear(d.B);R.feed(d.L,d.n,d.end,d.sil);if(on==='listen'){const e=$('#kcv');if(e)e.style.transform=`scale(${1+Math.min(.45,d.level*3)})`;if(d.lag>4)say('Догоняю, не спеши');else if(msg!==HI&&!/узнаю/.test(msg))say(HI)}if(d.end)W.postMessage({a:'q',q:null})}
 const words=p=>{const A=c.A(),a=c.T.from(p),b=c.T.to(Math.min(604,p+7)),L=[...ISTI.map((x,n)=>({...x,pre:1,b:0,n})),...ref.ayah(0).map(w=>({...w,pre:2}))];for(let i=a;i<=b;i++){const bas=A[i].v===1&&i&&A[i].s!==9;if(bas)ref.ayah(0).forEach(w=>L.push({...w,bas:A[i].s}));ref.ayah(i).forEach((w,n)=>L.push({...w,sk:!n&&bas?4:0}))}return L};
 async function mic(){const X=window.AudioContext||window.webkitAudioContext;try{cx=new X({sampleRate:16000})}catch{cx=new X()}cx.resume?.();
   const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});if(!on){st.getTracks().forEach(t=>t.stop());return}ms=st;let src;try{src=cx.createMediaStreamSource(st)}catch{cx.close?.();cx=new X();src=cx.createMediaStreamSource(st)}await cx.resume?.();
@@ -193,7 +238,7 @@ async function mic(){const X=window.AudioContext||window.webkitAudioContext;try{
 const deaf=()=>{ms?.getTracks().forEach(t=>t.stop());ms=null;cx?.close?.().catch?.(()=>{});cx=null;lock?.release?.().catch?.(()=>{});lock=null};
 async function go(show){if(on)return;c.quiet();on='load';clear();bar();try{
     await load(show);if(on!=='load')return;if(show){if(!$('#kcd'))return free();c.hide()}pg=c.V().kp;if(!pg)return free();say('Включаю микрофон');W.postMessage({a:'reset'});await mic();if(on!=='load')return deaf();
-    cnt={n:0,bad:new Set};odd=fine=0;wait=[];const a0=c.T.from(pg),a1=c.T.to(pg);R=new Reader(words(pg),w=>w.pre?(w.n?1e9:w.pre===2?.2:0):w.i<a0||w.i>a1?1e9:w.sk&&!w.n?.3:w.n?2:0,verdict,{lim:2});on='listen';say(HI);bar();navigator.wakeLock?.request?.('screen').then(l=>{on?lock=l:l.release()}).catch(()=>{})
+    cnt={n:0,bad:new Set};odd=fine=row=0;last=null;wait=[];const a0=c.T.from(pg),a1=c.T.to(pg);R=new Reader(words(pg),w=>w.pre?(w.n?1e9:w.pre===2?.2:0):w.i<a0||w.i>a1?1e9:w.sk&&!w.n?.3:w.n?2:0,verdict,{lim:2});on='listen';say(HI);bar();navigator.wakeLock?.request?.('screen').then(l=>{on?lock=l:l.release()}).catch(()=>{})
   }catch(e){const L=on;deaf();on='';bar();if(e.gone)return;const t=e.net?'Не скачалось. Проверь интернет и нажми ещё раз: скачанное сохранено.':/NotAllowed|Security|Permission/.test(e.name)?'Нет доступа к микрофону. Разреши его в настройках телефона для «Калям».':/NotFound|NotReadable|Overconstrained/.test(e.name)?'Микрофон занят или не найден.':'Проверка не запустилась. Закрой другие приложения и попробуй снова.';if(L)c.sheet(`<div role="dialog" aria-label="Проверка чтения"><h2>Не получилось</h2><p>${t}</p><p class="mut">${h(e.net||e.name==='NotAllowedError'?'':String(e.message||e).slice(0,120))}</p><div class="row"><button class="go wide" data-a="close">Понятно</button></div></div>`)}}
 function stop(){if(on==='load'){job++;on='';deaf();bar();return}if(on!=='listen')return;on='end';say('Проверяю последние слова');deaf();bar();W?.postMessage({a:'end'});clearTimeout(busy);busy=setTimeout(()=>{if(on==='end')finish()},20000)}
 const free=()=>{clearTimeout(busy);deaf();if(on==='load')job++;on='';R=null;bar()};
@@ -202,8 +247,8 @@ const away=()=>{if(on||ST.size){free();clear()}};
 function finish(){clearTimeout(busy);if(cnt.n>2&&odd<2)for(const[x,y]of wait)verdict(x,y,1);wait=[];on='';R=null;bar();total()}
 const LW=()=>[...ER].flatMap(([k,m])=>[...m.values()].map(x=>({k,...x}))).sort((a,b)=>a.w.i-b.w.i||a.w.n-b.w.n);
 const plural=(n,a,b,d)=>{const x=n%10,y=n%100;return`${n} ${x===1&&y!==11?a:x>1&&x<5&&(y<12||y>14)?b:d}`};
-function total(){const L=LW(),n=[...ST.values()].reduce((a,s)=>a+s.some(x=>x),0);if(!cnt.n)return c.sheet(`<div role="dialog" aria-label="Итог"><h2>${odd>1?'Это другое место':'Ничего не расслышано'}</h2><p>${odd>1?'Чтение не похоже на эту страницу. Открой нужную и начни с начала аята.':'Держи телефон ближе и читай вслух с начала любого аята на странице.'}</p><div class="row"><button class="go wide" data-a="close">Понятно</button></div></div>`);
-  c.sheet(`<div role="dialog" aria-label="Итог" class="kct"><h2>${L.length?'Замечания: '+L.length:'Ошибок не услышано'}</h2><p>Проверено ${plural(n,'аят','аята','аятов')}. ${L.length?'Нажми на слово, чтобы узнать, что исправить.':''}</p><div class="kcw">${L.slice(0,40).map((x,i)=>`<button data-a="kcx" data-n="${i}" lang="ar" class="ar">${h(span(x.w)[2])}</button>`).join('')}</div><p class="mut">Приложение может ошибаться. Последнее слово за учителем.</p><div class="row"><button class="go wide" data-a="close">К странице</button></div></div>`)}
+function total(){const L0=LW(),sure=x=>x.e.some(z=>!z.may),L=[...L0.filter(sure),...L0.filter(x=>!sure(x))],N=L0.filter(sure).length,V=L.length-N,n=[...ST.values()].reduce((a,s)=>a+s.some(x=>x),0);if(!cnt.n)return c.sheet(`<div role="dialog" aria-label="Итог"><h2>${odd>1?'Это другое место':'Ничего не расслышано'}</h2><p>${odd>1?'Чтение не похоже на эту страницу. Открой нужную и начни с начала аята.':'Держи телефон ближе и читай вслух с начала любого аята на странице.'}</p><div class="row"><button class="go wide" data-a="close">Понятно</button></div></div>`);
+  c.sheet(`<div role="dialog" aria-label="Итог" class="kct"><h2>${N?'Ошибки: '+N:V?'Проверь слова: '+V:'Ошибок не услышано'}</h2><p>Проверено ${plural(n,'аят','аята','аятов')}. ${N&&V?`Ещё ${plural(V,'слово','слова','слов')} под вопросом. `:''}${L.length?'Нажми на слово, чтобы узнать, что исправить.':''}</p><div class="kcw">${L.slice(0,40).map(x=>`<button data-a="kcx" data-n="${L0.indexOf(x)}" lang="ar" class="ar${sure(x)?'':' kcm'}">${h(span(x.w)[2])}</button>`).join('')}</div><p class="mut">Приложение может ошибаться. Последнее слово за учителем.</p><div class="row"><button class="go wide" data-a="close">К странице</button></div></div>`)}
 /* объяснение ошибки */
 function why(k,x){const A=c.A(),i=x.w.bas?0:x.w.i,L=letters(i),[a,b,t]=span(x.w),off=A[i].x.lastIndexOf(' ',L[a][0])+1,bad=new Set(x.e.flatMap(z=>z.all?Array.from({length:b-a+1},(_,j)=>a+j):z.b));
   // слово показывается целиком и без изменений, цвет ставится поверх
@@ -215,8 +260,8 @@ function tap(ev,i){const m=ER.get(i);if(!m?.size||!ev)return false;const q=docum
   const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let p=0,n;while((n=w.nextNode())&&n!==r.n)p+=n.length;p+=r.o;const L=letters(i);for(const x of m.values()){const[a,b]=span(x.w);if(p>=L[a][0]-1&&p<=L[b][1]){why(i,x);return true}}return false}
 /* окно перед первым включением и сведения */
 const notice=`<div class="kcn"><p>${RUA}</p><p class="ar" lang="ar" dir="rtl">${ARA}</p></div>`;
-async function ask(){const got=(await have()).length===NEED.length;c.sheet(`<div role="dialog" aria-label="Проверка чтения"><h2>Проверка чтения</h2><p>Читай вслух. Верные буквы станут зелёными, ошибки красными. Нажми на красную букву и узнаешь, что исправить.</p>${notice}<p>${got?'':`Один раз скачается ${SIZE()} МБ. `}Голос остаётся в телефоне и никуда не отправляется.</p><div id="kcd" aria-live="polite"></div><div class="row"><button class="go wide" data-a="kcy" id="kcg">${got?'Начать':'Скачать и начать'}</button></div><div class="row"><button class="wide" data-a="kcn">Не сейчас</button></div></div>`)}
-async function info(){const n=(await have()).length;c.sheet(`<div role="dialog" aria-label="О проверке чтения"><h2>О проверке чтения</h2>${notice}<p>Проверяются буквы, огласовки, мадд, шадда и гунна по чтению Хафс от Асима. Тонкости таджвида, например твёрдость букв, не проверяются.</p><p class="mut">Распознавание: Quran Muaalem, автор obadx, <a href="${FROM[0]}LICENSE.txt" target="_blank" rel="noopener">лицензия QML 1.1</a>. Голос остаётся в телефоне.</p>${n?`<div class="row"><button class="wide" data-a="kcdel">Удалить скачанное, ${SIZE()} МБ</button></div>`:''}<div class="row"><button class="go wide" data-a="close">Закрыть</button></div></div>`)}
+async function ask(){const got=(await have()).length===NEED.length;c.sheet(`<div role="dialog" aria-label="Проверка чтения"><h2>Проверка чтения</h2><p>Читай вслух. Верные буквы станут зелёными, ошибки красными, сомнительные подчёркнутыми. Нажми на слово с ошибкой и узнаешь, что исправить.</p>${notice}<p>${got?'':`Один раз скачается ${SIZE()} МБ. `}Голос остаётся в телефоне и никуда не отправляется.</p><div id="kcd" aria-live="polite"></div><div class="row"><button class="go wide" data-a="kcy" id="kcg">${got?'Начать':'Скачать и начать'}</button></div><div class="row"><button class="wide" data-a="kcn">Не сейчас</button></div></div>`)}
+async function info(){const n=(await have()).length;c.sheet(`<div role="dialog" aria-label="О проверке чтения"><h2>О проверке чтения</h2>${notice}<p>Проверяются буквы, огласовки, мадд, шадда, гунна и калькала букв ب ج د по чтению Хафс от Асима. Твёрдость и мягкость букв и калькала ق ط не проверяются.</p><p>Зелёная буква звучит верно, красная с ошибкой, подчёркнутая под вопросом. Букву без цвета приложение не расслышало.</p><p class="mut">Распознавание: Quran Muaalem, автор obadx, <a href="${FROM[0]}LICENSE.txt" target="_blank" rel="noopener">лицензия QML 1.1</a>. Голос остаётся в телефоне.</p>${n?`<div class="row"><button class="wide" data-a="kcdel">Удалить скачанное, ${SIZE()} МБ</button></div>`:''}<div class="row"><button class="go wide" data-a="close">Закрыть</button></div></div>`)}
 const tools=()=>on?`<button data-a="kcm" id="kcm" class="go kcon" aria-label="Закончить чтение"><i id="kcv"></i>${SQ}</button><span id="kcs" class="kcs" role="status">${h(msg)}</span>`:'';
 const btn=()=>can()?`<button data-a="kcm" id="kcm" aria-label="Проверить моё чтение">${MIC}</button>`:'';
 const bar=()=>{document.body.classList.toggle('kcis',!!on);c.bar()};
@@ -224,5 +269,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&on==='list
 const act={kcm:async()=>{if(on)return stop();if(!S().ok||(await have()).length<NEED.length)return ask();go(false)},kcy:()=>{const b=$('#kcg');if(on)return;if(b)b.disabled=true;go(true)},kcn:()=>{free();c.hide()},kcx:d=>{const x=LW()[+d.n];if(x)why(x.k,x)},kca:d=>{c.hide();c.seq(+d.i)},kci:info,
   kcdel:async()=>{free();W?.terminate();W=null;ref=null;try{await caches.delete(BOX)}catch{}S().ok=0;c.save();c.hide();c.toast('Удалено')}};
 return{act,btn,tools,tap,can,paint:soon,on:()=>on,free,clear,busy:()=>!!on,row:()=>can()?'<button class="rowbtn" data-a="kci"><b>О проверке чтения</b><span>Как работает микрофон и чего он не проверяет</span></button>':'',away,T:{ST,ER,cnt:()=>cnt,verdict,words,load,file,S:Slow,ms:()=>warm,go,feed:b=>W.postMessage({a:'pcm',b}),reader:()=>R}}};
-window.TilawaCore={AB,ID,Ref,Ear,Path,Reader,tell,size,like,vars,ISTI,isV,isM,NN,unit};
+window.TilawaCore={PAIR,CL,AB,ID,Ref,Ear,Path,Reader,tell,size,like,vars,ISTI,isV,isM,NN,unit};
 })();
