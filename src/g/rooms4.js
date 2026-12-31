@@ -78,8 +78,8 @@ const IT=[,['فَانُوس','фонарь'],['قُبَّعَة','шляпа'],[
 const NU=[,'وَاحِد','اِثْنَان','ثَلَاثَة','أَرْبَعَة','خَمْسَة','سِتَّة','سَبْعَة','ثَمَانِيَة','تِسْعَة','عَشَرَة'];
 const cell=v=>v.go.reduce(([x,y],[d,n])=>[x+DI[d][2]*n,y+DI[d][3]*n],v.st);
 const seq=v=>{const L=Array.from({length:10},(_,i)=>i+1).filter(n=>n%2===(v.ev?0:1));return v.up?L:L.reverse()};
-const ph=v=>({n1:[`مِنَ الْخَيْمَةِ اِمْشِ ${v.go.map(([d,n])=>ST[n]+' '+DI[d][0]).join('، ثُمَّ ')}`,`От палатки пройди ${v.go.map(([d,n])=>SR[n]+' '+DI[d][1]).join(', потом ')}`],
-  n2:['اُنْظُرْ إِلَى الْأَشْيَاءِ عَلَى السَّجَّادَةِ. مَاذَا نَقَصَ؟','Посмотри на вещи на ковре. Чего не хватает?'],
+const ph=v=>({n1:[`مِنَ الْخَيْمَةِ امْشِ ${v.go.map(([d,n])=>ST[n]+' '+DI[d][0]).join('، ثُمَّ ')}`,`От палатки пройди ${v.go.map(([d,n])=>SR[n]+' '+DI[d][1]).join(', потом ')}`],
+  n2:['اُنْظُرْ إِلَى الْأَشْيَاءِ عَلَى السَّجَّادَةِ. مَاذَا يَنْقُصُ؟','Посмотри на вещи на ковре. Чего не хватает?'],
   sr:[`صِلِ الْأَعْدَادَ ${v.ev?'الزَّوْجِيَّةَ':'الْفَرْدِيَّةَ'} مِنَ ${v.up?'الصَّغِيرِ إِلَى الْكَبِيرِ':'الْكَبِيرِ إِلَى الصَّغِيرِ'}`,`Соедини ${v.ev?'чётные':'нечётные'} числа от ${v.up?'меньшего к большему':'большего к меньшему'}`]});
 /* ---- карта ---- */
 let pk=null,ms_=[];
@@ -99,7 +99,7 @@ function deal(W,L){const P=SL(W);slot=L;L.forEach((s,i)=>{const o=W.O['it'+(i+1)
 const rnd=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 function round(){const W=X.W,v=X.V;if(!W||busy)return;busy=1;X.note='mem';for(let i=1;i<9;i++)W.O['it'+i].visible=true;mi=v.mi[rd%v.mi.length];if(op.bad===mi)mi=rnd(v.mi.filter(x=>x!==mi))[0];let s=6;const id=busy=Date.now(),on=()=>X.W===W&&W.on&&busy===id&&X.note==='mem';
   const tick=()=>{if(!on()){if(busy===id)stop(W);return}if(s){low(X,`<div class="ntc wds"><p lang="ar">اُنْظُرْ وَاحْفَظْ</p><p class="tlt">Запоминай: ${s--}</p><button data-x="mx">Отойти</button></div>`);return setTimeout(tick,1000)}
-    low(X,'<div class="ntc eye"><p lang="ar">أَغْمِضْ عَيْنَيْكَ</p><p class="tlt">Закрой глаза</p></div>','drk');setTimeout(()=>{if(!on()){if(busy===id)stop(W);return}W.O['it'+mi].visible=false;deal(W,rnd([0,1,2,3,4,5,6,7]));setTimeout(()=>{if(!on()){if(busy===id)stop(W);return}op=rnd([mi,...rnd([1,2,3,4,5,6,7,8].filter(i=>i!==mi)).slice(0,3)]);low(X,`<div class="ntc wds"><p lang="ar">مَاذَا نَقَصَ؟</p><div class="tko">${op.map(i=>`<button data-x="mk" data-v="${i}" lang="ar">${IT[i][0]}</button>`).join('')}</div><button data-x="mx">Отойти</button></div>`);busy=1},700)},900)};tick()}
+    low(X,'<div class="ntc eye"><p lang="ar">أَغْمِضْ عَيْنَيْكَ</p><p class="tlt">Закрой глаза</p></div>','drk');setTimeout(()=>{if(!on()){if(busy===id)stop(W);return}W.O['it'+mi].visible=false;deal(W,rnd([0,1,2,3,4,5,6,7]));setTimeout(()=>{if(!on()){if(busy===id)stop(W);return}op=rnd([mi,...rnd([1,2,3,4,5,6,7,8].filter(i=>i!==mi)).slice(0,3)]);low(X,`<div class="ntc wds"><p lang="ar">مَاذَا يَنْقُصُ؟</p><div class="tko">${op.map(i=>`<button data-x="mk" data-v="${i}" lang="ar">${IT[i][0]}</button>`).join('')}</div><button data-x="mx">Отойти</button></div>`);busy=1},700)},900)};tick()}
 function stop(W){busy=0;if(W?.on)for(let i=1;i<9;i++)W.O['it'+i].visible=true;if(W)W.dirty=2}
 /* ---- звёзды ---- */
 let ln=[];
