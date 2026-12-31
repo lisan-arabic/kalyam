@@ -1,4 +1,4 @@
 # Правила
 
 - Когда просят ссылку, чтобы отправить другому человеку: только название приложения и ссылка. Без описаний, размеров, инструкций и пояснений. Так для каждого приложения.
-- Ссылка на Калям для людей: https://kalyam-app.netlify.app (страница в `src/short`, версию для Android берёт сама из `version.json`).
+- Ссылка на Калям для людей: https://kalyamapp.github.io (страница из `src/short`, лежит в `Kalyamapp/kalyamapp.github.io`; версию для Android берёт сама из `version.json`). Запасная: https://kalyam-app.netlify.app
